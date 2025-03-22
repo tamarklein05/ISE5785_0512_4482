@@ -14,8 +14,8 @@ import static primitives.Util.alignZero;
 public class Cylinder extends Tube {
     private final double height;
 
-    public Cylinder(Ray axis, double height) {
-        super(axis);
+    public Cylinder(Ray axis, double height,double radius) {
+        super(axis,radius);
         this.height = height;
     }
 

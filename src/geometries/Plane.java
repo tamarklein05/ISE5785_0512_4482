@@ -8,8 +8,7 @@ import primitives.Vector;
 //import java.util.List;
 //import static primitives.Util.alignZero;
 
-public class Plane extends Geometry
-{
+public class Plane extends Geometry{
     private final Point q;
     private final Vector normal;
 

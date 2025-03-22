@@ -12,7 +12,8 @@ import static primitives.Util.alignZero;
 public class Sphere {
     private final Point center;
 
-    public Sphere(Point center) {
+    public Sphere(Point center,double radius) {
+        super(radius);
         this.center = center;
     }
 
