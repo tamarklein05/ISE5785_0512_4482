@@ -1,14 +1,33 @@
 package primitives;
 
+/**
+ * This class represents a ray in 3D space. A ray is defined by a starting point (head) and a direction vector.
+ * The direction vector is normalized to ensure that it has a magnitude of 1.
+ */
 public final class Ray {
+    /**
+     * The starting point of the ray. This is where the ray originates.
+     */
     private final Point head;
-    private final Vector direction;
-    private static final double DELTA = 0.1;
 
+    /**
+     * The direction vector of the ray. This vector defines the direction in which the ray extends.
+     * The direction is normalized to ensure it has a magnitude of 1.
+     */
+    private final Vector direction;
+
+    /**
+     * Constructs a Ray object with the specified starting point and direction.
+     * The direction vector is normalized to ensure a unit vector.
+     *
+     * @param head The starting point of the ray.
+     * @param direction The direction vector of the ray.
+     */
     public Ray(Point head, Vector direction) {
         this.head = head;
         this.direction = direction.normalize();
     }
+
 
     @Override
     public boolean equals(Object obj) {

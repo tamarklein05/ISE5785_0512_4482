@@ -4,21 +4,36 @@ import primitives.Ray;
 import primitives.Point;
 import primitives.Vector;
 
-import java.util.LinkedList;
-import java.util.List;
+/**
+ * The Tube class represents an infinite cylindrical surface in 3D space.
+ * It is defined by a central axis and a radius.
+ */
+public class Tube extends RadialGeometry {
 
-import static primitives.Util.alignZero;
-
-
-public class Tube {
+    /**
+     * The central axis of the tube, represented as a Ray.
+     */
     protected final Ray axis;
 
-    public Tube(Ray axis,double radius) {
+    /**
+     * Constructs a Tube with a specified axis and radius.
+     *
+     * @param axis   the central axis of the tube
+     * @param radius the radius of the tube
+     */
+    public Tube(Ray axis, double radius) {
         super(radius);
         this.axis = axis;
     }
 
+    /**
+     * Returns the normal vector to the tube at a given point on its surface.
+     *
+     * @param point the point on the tube's surface
+     * @return the normal vector at the given point
+     */
+    @Override
     public Vector getNormal(Point point) {
-        return null;
+        return null; // Implementation needed
     }
 }
