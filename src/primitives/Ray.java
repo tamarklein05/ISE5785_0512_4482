@@ -20,7 +20,7 @@ public final class Ray {
      * Constructs a Ray object with the specified starting point and direction.
      * The direction vector is normalized to ensure a unit vector.
      *
-     * @param head The starting point of the ray.
+     * @param head      The starting point of the ray.
      * @param direction The direction vector of the ray.
      */
     public Ray(Point head, Vector direction) {
@@ -38,8 +38,7 @@ public final class Ray {
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "" + head + direction;
     }
 }
