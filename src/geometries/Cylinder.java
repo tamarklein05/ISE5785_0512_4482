@@ -46,12 +46,12 @@ public class Cylinder extends Tube {
                 "Bad normal to cylinder");
 
         // TC02: the point is on the bottom outer surface of the cylinder
-        assertEquals(new Vector(0,0,-1),
+        assertEquals(new Vector(0, 0, -1),
                 cylinder.getNormal(new Point(0, 0.5, 0)),
                 "Bad normal to cylinder");
 
         // TC03: the point is on the side outer surface of the cylinder
-        assertEquals(new Vector(0,0,1),
+        assertEquals(new Vector(0, 0, 1),
                 cylinder.getNormal(new Point(0, 0.5, 1)),
                 "Bad normal to cylinder");
 
@@ -62,12 +62,12 @@ public class Cylinder extends Tube {
                 "Bad normal to cylinder");
 
         // TC05: the point is on the bottom edge of the cylinder
-        assertEquals(new Vector(0,0,-1),
+        assertEquals(new Vector(0, 0, -1),
                 cylinder.getNormal(new Point(0, 1, 0)),
                 "Bad normal to cylinder");
 
         // TC06: the point is in the middle bottom outer surface of the cylinder
-        assertEquals(new Vector(0,0,-1),
+        assertEquals(new Vector(0, 0, -1),
                 cylinder.getNormal(new Point(0, 0, 0)),
                 "Bad normal to cylinder");
 

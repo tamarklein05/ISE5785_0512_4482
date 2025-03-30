@@ -8,7 +8,7 @@ import static primitives.Util.isZero;
 /**
  * Unit tests for the primitives.Vector class.
  */
-class VectorTest {
+class VectorTests {
 
     /**
      * Test method for {@link primitives.Vector#Vector(double, double, double)}.

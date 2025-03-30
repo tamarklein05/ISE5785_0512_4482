@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Unit tests for geometries.Cylinder class
  */
-class CylinderTest {
+class CylinderTests {
 
     /**
      * Test method for {@link geometries.Cylinder#Cylinder(primitives.Ray, double, double)}.
@@ -18,7 +18,6 @@ class CylinderTest {
         // ============ Equivalence Partitions Tests ==============
         // TC01: Verify successful Cylinder construction
         assertDoesNotThrow(() -> new Cylinder(new Ray(new Point(1, 1, 1), new Vector(0, 1, 0)), 2, 3), "Cylinder constructor threw an exception unexpectedly");
-
     }
 
     /**

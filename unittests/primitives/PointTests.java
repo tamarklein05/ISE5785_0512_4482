@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Unit tests for the primitives.Point class.
  */
-class PointTest {
+class PointTests {
 
     /**
      * Test method for {@link Point#add(primitives.Vector)}.

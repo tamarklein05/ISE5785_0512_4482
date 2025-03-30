@@ -43,8 +43,6 @@ public class Plane extends Geometry {
         this.normal = normal.normalize();
     }
 
-
-
     @Override
     public Vector getNormal(Point point) {
         return normal;

@@ -5,10 +5,11 @@ import primitives.Point;
 import primitives.Vector;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 /**
  * Unit tests for geometries.Tube class
  */
-class PlaneTest {
+class PlaneTests {
 
     /**
      * Test method for {@link geometries.Plane#Plane(primitives.Point, primitives.Point, primitives.Point)}.
