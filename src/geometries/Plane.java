@@ -29,9 +29,6 @@ public class Plane extends Geometry {
      */
     public Plane(Point p1, Point p2, Point p3) {
         this.q = p1;
-//        this.normal = p2.subtract(p1)
-//                .crossProduct(p3.subtract(p1))
-//                .normalize();
         this.normal = null;
     }
 
@@ -46,14 +43,7 @@ public class Plane extends Geometry {
         this.normal = normal.normalize();
     }
 
-    /**
-     * Returns the normal vector of the plane.
-     *
-     * @return the normal vector of the plane
-     */
-    public Vector getNormal() {
-        return normal;
-    }
+
 
     @Override
     public Vector getNormal(Point point) {
