@@ -77,6 +77,22 @@ class VectorTests {
     }
 
     /**
+     * Test method for {@link Vector#subtract(Point)}.
+     */
+    @Test
+    void testSubtract() {
+        Vector v1 = new Vector(3, 5, 7);
+        Vector v2 = new Vector(1, 2, 3);
+        Vector v3 = new Vector(2, 3, 4);
+        // ============ Equivalence Partitions Tests ==============
+        // TC01: Simple test
+        assertEquals(v3, v1.subtract(v2), "Wrong result of subtract");
+
+        // =============== Boundary Values Tests ==================
+        // TC11: Subtracting a vector from itself creates the zero vector
+        assertThrows(IllegalArgumentException.class, () -> v1.subtract(v1), "Subtracting a vector with itself should throw an exception");
+    }
+    /**
      * Test method for {@link primitives.Vector#scale(double)}.
      */
     @Test
