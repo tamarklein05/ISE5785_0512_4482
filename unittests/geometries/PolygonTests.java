@@ -1,14 +1,10 @@
 package geometries;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.util.List;
-
 import org.junit.jupiter.api.Test;
+import primitives.Point;
+import primitives.Vector;
 
-import geometries.Plane;
-import geometries.Polygon;
-import primitives.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testing Polygons
@@ -26,7 +22,7 @@ class PolygonTests {
      * Test method for {@link geometries.Polygon#Polygon(primitives.Point...)}.
      */
     @Test
-    void testConstructor() {
+    void testConstruc() {
         // ============ Equivalence Partitions Tests ==============
 
         // TC01: Correct concave quadrangular with vertices in correct order
