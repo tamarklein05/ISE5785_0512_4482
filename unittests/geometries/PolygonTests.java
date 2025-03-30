@@ -22,7 +22,7 @@ class PolygonTests {
      * Test method for {@link geometries.Polygon#Polygon(primitives.Point...)}.
      */
     @Test
-    void testConstruc() {
+    void testConstructor() {
         // ============ Equivalence Partitions Tests ==============
 
         // TC01: Correct concave quadrangular with vertices in correct order
