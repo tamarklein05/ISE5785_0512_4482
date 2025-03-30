@@ -41,4 +41,11 @@ public final class Ray {
     public String toString() {
         return "" + head + direction;
     }
+
+    public Vector getDirection() {
+        return direction;
+    }
+    public Point getHead() {
+        return head;
+    }
 }
