@@ -55,7 +55,7 @@ class VectorTests {
 
         // =============== Boundary Values Tests ==================
         // TC02: Verify length for a vector with positive and negative components
-        assertEquals(7, new Vector(-5, -4, 0).length(), "Incorrect calculation of vector length");
+        assertEquals(3, new Vector(-1, 2, -2).length(), "Incorrect calculation of vector length");
     }
 
     /**
@@ -63,13 +63,13 @@ class VectorTests {
      */
     @Test
     void testAdd() {
-        Vector v1 = new Vector(3, -5, 2);
-        Vector v2 = new Vector(-6, 7, 1);
-        Vector v3 = new Vector(3, -2, -3);
+        Vector v1 = new Vector(1, 2, 3);
+        Vector v2 = new Vector(1, 2, 3);
+        Vector v3 = new Vector(-1, -2, -3);
 
         // ============ Equivalence Partitions Tests ==============
         // TC01: Adding vectors with a mix of positive and negative values
-        assertEquals(new Vector(-3, 2, 3), v1.add(v2), "Incorrect result when adding two vectors");
+        assertEquals(new Vector(2, 4, 6), v1.add(v2), "Incorrect result when adding two vectors");
 
         // =============== Boundary Values Tests ==================
         // TC02: Adding vectors that result in a zero vector
@@ -113,13 +113,13 @@ class VectorTests {
     void testDotProduct() {
         // ============ Equivalence Partitions Tests ==============
         // TC01: Correct dot product between two general vectors
-        assertEquals(20, new Vector(4, -1, 2).dotProduct(new Vector(3, 1, 5)), "Dot product result is incorrect");
+        assertEquals(6, new Vector(1, 2, 3).dotProduct(new Vector(1, 1, 1)), "Dot product result is incorrect");
 
         // =============== Boundary Values Tests ==================
         // TC02: Dot product with a unit vector
         assertEquals(5, new Vector(5, 2, 1).dotProduct(new Vector(1, 0, 0)), "Dot product with unit vector in x-direction");
         // TC03: Dot product with a zero vector
-        assertEquals(0, new Vector(4, -2, 6).dotProduct(new Vector(0, 0, 0)), "Dot product with zero vector should be zero");
+        assertEquals(0, new Vector(1, 0, 0).dotProduct(new Vector(0, 0, 1)), "Dot product with zero vector should be zero");
     }
 
     /**
@@ -129,7 +129,7 @@ class VectorTests {
     void testCrossProduct() {
         // ============ Equivalence Partitions Tests ==============
         // TC01: Correct cross product between two perpendicular vectors
-        assertEquals(new Vector(-1, 2, 3), new Vector(2, 0, 0).crossProduct(new Vector(0, 3, 0)), "The cross product result is incorrect");
+        assertEquals(new Vector(1, 0, 0), new Vector(0, 1, 0).crossProduct(new Vector(0, 0, 1)), "The cross product result is incorrect");
 
         // =============== Boundary Values Tests ==================
         Vector v1 = new Vector(2, 3, 4);
@@ -146,7 +146,7 @@ class VectorTests {
         assertTrue(isZero(vr.dotProduct(v1)) && isZero(vr.dotProduct(v2)), "Cross product should be orthogonal to its operands");
 
         // TC05: Vectors of the same length but not parallel
-        assertEquals(new Vector(-3, 6, -3), new Vector(1, 1, 1).crossProduct(new Vector(2, 2, 3)), "Incorrect cross product result");
+        assertEquals(new Vector(1, 7, -5), new Vector(1, 2, 3).crossProduct(new Vector(3, 1, 2)), "Incorrect cross product result");
     }
 
     /**

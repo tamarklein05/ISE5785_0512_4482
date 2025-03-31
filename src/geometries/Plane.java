@@ -29,7 +29,7 @@ public class Plane extends Geometry {
      */
     public Plane(Point p1, Point p2, Point p3) {
         this.q = p1;
-        this.normal = null;
+        this.normal = p2.subtract(p1).crossProduct(p3.subtract(p1)).normalize();
     }
 
     /**
@@ -40,7 +40,9 @@ public class Plane extends Geometry {
      */
     public Plane(Point point, Vector normal) {
         this.q = point;
-        this.normal = normal.normalize();
+        if(normal.length()!=1)
+            normal = normal.normalize();
+        this.normal = normal;
     }
 
     @Override

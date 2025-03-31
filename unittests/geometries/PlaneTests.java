@@ -18,14 +18,36 @@ class PlaneTests {
     void testConstructor() {
         // ============ Equivalence Partitions Tests ==============
         // TC01: Verify successful Plane construction
-        assertDoesNotThrow(() -> new Plane(new Point(2, 1, 0), new Point(0, 3, 1), new Point(1, 0, 4)), "Failed to create a valid plane");
+        assertDoesNotThrow(() -> new Plane(new Point(1, 0, 0), new Point(0, 1, 0), new Point(0, 0, 1)), "Failed to create a valid plane");
 
         // =============== Boundary Values Tests =================
-        // TC02: Verify exception for collinear points
-        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(2, 0, 0), new Point(4, 0, 0), new Point(6, 0, 0)), "Exception not thrown for collinear points");
+        // TC02: Test for a plane that the points are on the same line
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 0, 0), new Point(2, 0, 0), new Point(3, 0, 0)), "Failed to throw an exception when creating a plane with points on the same line");
 
-        // TC03: Verify exception for duplicate points
-        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(3, 3, 3), new Point(3, 3, 3)), "Exception not thrown for duplicate points");
+        // TC03: Test for a plane that the points are converge-the second and the third points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(0, 0, 0), new Point(1, 1, 1), new Point(1, 1, 1)), "Failed to throw an exception when creating a plane with points that converge");
+
+        // TC04: Test for a plane that the points are converge-the second and the first points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(1, 1, 1), new Point(0, 0, 0)), "Failed to throw an exception when creating a plane with points that converge");
+
+        // TC05: Test for a plane that the points are converge-the first and the third points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(0, 0, 0), new Point(1, 1, 1)), "Failed to throw an exception when creating a plane with points that converge");
+
+        // TC06: Test for a plane that the points are converge-all the points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(1, 1, 1), new Point(1, 1, 1)), "Failed to throw an exception when creating a plane with points that converge");// TC02: Test for a plane that the points are on the same line
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 0, 0), new Point(2, 0, 0), new Point(3, 0, 0)), "Failed to throw an exception when creating a plane with points on the same line");
+
+        // TC03: Test for a plane that the points are converge-the second and the third points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(0, 0, 0), new Point(1, 1, 1), new Point(1, 1, 1)), "Failed to throw an exception when creating a plane with points that converge");
+
+        // TC04: Test for a plane that the points are converge-the second and the first points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(1, 1, 1), new Point(0, 0, 0)), "Failed to throw an exception when creating a plane with points that converge");
+
+        // TC05: Test for a plane that the points are converge-the first and the third points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(0, 0, 0), new Point(1, 1, 1)), "Failed to throw an exception when creating a plane with points that converge");
+
+        // TC06: Test for a plane that the points are converge-all the points
+        assertThrows(IllegalArgumentException.class, () -> new Plane(new Point(1, 1, 1), new Point(1, 1, 1), new Point(1, 1, 1)), "Failed to throw an exception when creating a plane with points that converge");
     }
 
     /**
@@ -35,7 +57,7 @@ class PlaneTests {
     void testGetNormal() {
         // ============ Equivalence Partitions Tests ==============
         // TC01: Verify correct normal vector computation
-        Vector normal = new Plane(new Point(2, 0, 0), new Point(0, 2, 0), new Point(2, 2, 0)).getNormal(new Point(1, 1, 0));
+        Vector normal = new Plane(new Point(1, 0, 0), new Point(0, 1, 0), new Point(1, 1, 0)).getNormal(new Point(1, 1, 0));
         assertTrue(normal.equals(new Vector(0, 0, 1)) || normal.equals(new Vector(0, 0, -1)), "Incorrect normal vector computation for the plane");
     }
 }
