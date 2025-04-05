@@ -1,8 +1,9 @@
 package geometries;
 
-import primitives.Ray;
 import primitives.Point;
+import primitives.Ray;
 import primitives.Vector;
+
 import java.util.List;
 
 /**
@@ -44,7 +45,8 @@ public class Tube extends RadialGeometry {
     }
 
     @Override
-    public List<Point> findIntersections(Ray ray){
+    public List<Point> findIntersections(Ray ray) {
+
         return null;
     }
 }
