@@ -3,6 +3,7 @@ package geometries;
 import primitives.Ray;
 import primitives.Point;
 import primitives.Vector;
+import java.util.List;
 
 /**
  * The Tube class represents an infinite cylindrical surface in 3D space.
@@ -43,5 +44,11 @@ public class Tube extends RadialGeometry {
         //return the normalized vector from the center of the tube to the point
         return point.subtract(o).normalize();
     }
+
+    @Override
+    public List<Point> findIntersections(Ray ray){
+        return null;
+    }
+
 
 }

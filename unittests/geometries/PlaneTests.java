@@ -3,6 +3,7 @@ package geometries;
 import org.junit.jupiter.api.Test;
 import primitives.Point;
 import primitives.Vector;
+import primitives.Ray;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -59,5 +60,23 @@ class PlaneTests {
         // TC01: Verify correct normal vector computation
         Vector normal = new Plane(new Point(1, 0, 0), new Point(0, 1, 0), new Point(1, 1, 0)).getNormal(new Point(1, 1, 0));
         assertTrue(normal.equals(new Vector(0, 0, 1)) || normal.equals(new Vector(0, 0, -1)), "Incorrect normal vector computation for the plane");
+    }
+
+
+    @Test
+    void testFindIntersections() {
+        // ============ Equivalence Partitions Tests ==============
+        // TC01: Test for a plane that the ray intersects with the plane
+        Plane plane = new Plane(new Point(1, 0, 0), new Point(0, 1, 0), new Point(0, 0, 1));
+        Ray ray = new Ray(new Point(1, 1, 1), new Vector(-1, -1, -1));
+        assertEquals(1, plane.findIntersections(ray).size(), "Failed to find intersection point between the ray and the plane");
+
+        // TC02: Test for a plane that the ray is parallel to the plane
+        ray = new Ray(new Point(1, 1, 1), new Vector(1, 1, 1));
+        assertEquals(0, plane.findIntersections(ray).size(), "Failed to find intersection point between the ray and the plane");
+
+        // TC03: Test for a plane that the ray is on the same line with the plane
+        ray = new Ray(new Point(1, 0, 0), new Vector(-1, -1, -1));
+        assertEquals(0, plane.findIntersections(ray).size(), "Failed to find intersection point between the ray and the plane");
     }
 }
