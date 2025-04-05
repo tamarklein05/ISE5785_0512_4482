@@ -37,6 +37,13 @@ public final class Ray {
                 && direction.equals(other.direction);
     }
 
+    public Point getPoint(double t) {
+        // if t is zero, return the head point
+        if(Util.isZero(t))
+            return head;
+        return head.add(direction.scale(t));
+    }
+
     @Override
     public String toString() {
         return "" + head + direction;
