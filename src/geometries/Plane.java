@@ -3,7 +3,10 @@ package geometries;
 import primitives.Point;
 import primitives.Vector;
 import primitives.Ray;
+
 import java.util.List;
+
+import primitives.Util;
 
 /**
  * The Plane class represents a plane in 3D space.
@@ -42,7 +45,7 @@ public class Plane extends Geometry {
      */
     public Plane(Point point, Vector normal) {
         this.q = point;
-        if(normal.length()!=1)
+        if (normal.length() != 1)
             normal = normal.normalize();
         this.normal = normal;
     }
@@ -54,6 +57,15 @@ public class Plane extends Geometry {
 
     @Override
     public List<Point> findIntersections(Ray ray) {
-        return null;
+        Vector direction = ray.getDirection();
+        Point p0 = ray.getPoint(0);
+        // if the ray is parallel to the plane or the ray starts on the plane at the point q
+        if (Util.isZero(direction.dotProduct(normal)) || q.equals(p0))
+            return null;
+
+        // calculate the intersection point
+        double t = normal.dotProduct(q.subtract(p0)) / normal.dotProduct(direction);
+
+        return t <= 0 ? null : List.of(p0.add(direction.scale(t)));
     }
 }

@@ -8,9 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class GeometriesTest {
 
 
-    private final Geometries geometries = new Geometries(new Sphere( new Point(0, 0, 1),1),
+    private final Geometries geometries = new Geometries(new Sphere(new Point(0, 0, 1), 1),
             new Triangle(new Point(1, 0, 0), new Point(1, 1, 0), new Point(0, 1, 0)),
             new Plane(new Point(0, 0, 3), new Vector(0, 0, 1)));
+
     @Test
     void add() {
     }
@@ -24,10 +25,10 @@ class GeometriesTest {
         // ================= Boundary Values Tests =================
 
         // TC02: empty geometries list
-        assertNull(new Geometries().findIntersections(new Ray(new Point(1,1,1), new Vector(1,1,1))), "empty geometries list");
+        assertNull(new Geometries().findIntersections(new Ray(new Point(1, 1, 1), new Vector(1, 1, 1))), "empty geometries list");
 
         // TC03: no geometry is intersected
-        assertNull(geometries.findIntersections(new Ray(new Point(1,1,2.5), new Vector(1,0,0))), "no geometry is intersected");
+        assertNull(geometries.findIntersections(new Ray(new Point(1, 1, 2.5), new Vector(1, 0, 0))), "no geometry is intersected");
 
         // TC04: one geometry is intersected
         assertEquals(2, geometries.findIntersections(new Ray(new Point(0, -2, 1), new Vector(0, 1, 0))).size(), "one geometry is intersected");
