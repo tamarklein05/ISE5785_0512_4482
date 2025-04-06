@@ -59,13 +59,14 @@ public class Plane extends Geometry {
     public List<Point> findIntersections(Ray ray) {
         Vector direction = ray.getDirection();
         Point p0 = ray.getPoint(0);
-        // if the ray is parallel to the plane or the ray starts on the plane at the point q
+        // If the ray is parallel to the plane or originates at the reference point q, there is no intersection
         if (Util.isZero(direction.dotProduct(normal)) || q.equals(p0))
             return null;
 
-        // calculate the intersection point
+        // Compute the intersection distance t using the plane equation
         double t = normal.dotProduct(q.subtract(p0)) / normal.dotProduct(direction);
 
+        // If t is negative or zero, the intersection is behind or on the ray's origin, so return null
         return t <= 0 ? null : List.of(p0.add(direction.scale(t)));
     }
 }

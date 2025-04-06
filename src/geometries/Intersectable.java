@@ -1,6 +1,8 @@
 package geometries;
+
 import primitives.Point;
 import primitives.Ray;
+
 import java.util.List;
 
 /**
@@ -15,5 +17,5 @@ public interface Intersectable {
      * @param ray The ray to check for intersections.
      * @return A list of intersection points, or an empty list if there are no intersections.
      */
-    public List<Point> findIntersections(Ray ray);
+    List<Point> findIntersections(Ray ray);
 }

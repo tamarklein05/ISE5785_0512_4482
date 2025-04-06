@@ -1,13 +1,6 @@
 package geometries;
 
-import org.junit.jupiter.api.Test;
 import primitives.*;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Unit tests for geometries.Cylinder class
- */
 
 /**
  * The Cylinder class represents a finite cylinder in 3D space.
@@ -34,24 +27,30 @@ public class Cylinder extends Tube {
 
     @Override
     public Vector getNormal(Point point) {
-        // If the point is the head of the axis
-        if (point.equals(axis.getHead()))
-            return axis.getDirection().scale(-1);
+        // The base center of the cylinder (starting point of the axis)
+        Point p0 = axis.getPoint(0);
+        // The direction vector of the cylinder's axis
+        Vector dir = this.axis.getDirection();
+        // A vector representing the displacement from the base to the top of the cylinder
+        Vector dirP1 = dir.scale(height);
 
-        // If the point is the end of the axis
-        if (point.equals(axis.getHead().add(axis.getDirection().scale(height))))
-            return axis.getDirection();
+        // If the point is at the base of the axis, return the inverted direction
+        if (point.equals(p0))
+            return dir.scale(-1);
 
-        // If the point is on the top or bottom surface of the cylinder
-        if (axis.getHead().subtract(point).dotProduct(axis.getDirection()) == 0)
-            return axis.getDirection().scale(-1);
+        // If the point is at the top end of the axis, return the direction as the normal
+        if (point.equals(p0.add(dirP1)))
+            return dir;
 
-        if (axis.getHead().add(axis.getDirection().scale(height)).subtract(point).dotProduct(axis.getDirection()) == 0)
-            return axis.getDirection();
+        // If the point is on one of the flat circular surfaces, return the appropriate normal
+        if (p0.subtract(point).dotProduct(dir) == 0)
+            return dir.scale(-1);
 
-        // Otherwise, call the superclass method
+        if (p0.add(dirP1).subtract(point).dotProduct(dir) == 0)
+            return dir;
+
+        // If none of the previous conditions were met, use the normal calculation from the superclass
         return super.getNormal(point);
     }
-
 }
 
