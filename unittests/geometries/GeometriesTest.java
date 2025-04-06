@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import primitives.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+/**
+ * Unit tests for geometries.Geometries class
+ */
 class GeometriesTest {
 
 
@@ -12,10 +14,12 @@ class GeometriesTest {
             new Triangle(new Point(1, 0, 0), new Point(1, 1, 0), new Point(0, 1, 0)),
             new Plane(new Point(0, 0, 3), new Vector(0, 0, 1)));
 
-    @Test
+     @Test
     void add() {
     }
-
+/**
+ * Test method for {@link Geometries#findIntersections(primitives.Ray)}.
+ */
     @Test
     void findIntersections() {
         // ============ Equivalence Partitions Tests ==============

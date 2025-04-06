@@ -1,18 +1,21 @@
 package geometries;
 
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
 
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * Unit tests for geometries.Triangle class
+ */
 class TriangleTest {
-
-    @Test
+/**
+ * Test method for {@link geometries.Triangle#findIntersections(primitives.Ray)}.
+ */
+ @Test
     void findIntersections() {
         Triangle triangle = new Triangle(new Point(1, 1, 0), new Point(1, 0, 0), new Point(0, 1, 0));
         // ============ Equivalence Partitions Tests ==============

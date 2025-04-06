@@ -36,7 +36,15 @@ public final class Ray {
                 && head.equals(other.head)
                 && direction.equals(other.direction);
     }
-
+    /**
+     * Returns the point at a specific time (t) along the direction from the head.
+     * If t is zero, the head point is returned. Otherwise, the point is calculated
+     * by scaling the direction vector by t and adding it to the head.
+     *
+     * @param t The time (or scale factor) at which to calculate the point.
+     *          If t is zero, the head point is returned.
+     * @return The point at the specified time t along the direction from the head.
+     */
     public Point getPoint(double t) {
         // if t is zero, return the head point
         if(Util.isZero(t))
@@ -48,10 +56,19 @@ public final class Ray {
     public String toString() {
         return "" + head + direction;
     }
-
+    /**
+     * Returns the direction vector of the object.
+     *
+     * @return The direction vector of the object.
+     */
     public Vector getDirection() {
         return direction;
     }
+    /**
+     * Returns the head point of the object.
+     *
+     * @return The head point of the object.
+     */
     public Point getHead() {
         return head;
     }

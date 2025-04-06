@@ -2,7 +2,9 @@ package primitives;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-
+/**
+ * Unit tests for primitives.Ray class
+ */
 class RayTests {
 
     private final Point p1 = new Point(1, 2, 3);
