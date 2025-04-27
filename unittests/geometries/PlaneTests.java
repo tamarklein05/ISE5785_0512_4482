@@ -74,7 +74,9 @@ class PlaneTests {
         assertTrue(normal.equals(new Vector(0, 0, 1)) || normal.equals(new Vector(0, 0, -1)), "Incorrect normal vector computation for the plane");
     }
 
-
+    /**
+     * Test method for {@link geometries.Plane#findIntersections(primitives.Ray)}.
+     */
     @Test
     void testFindIntersections() {
         // ============ Equivalence Partitions Tests ==============
