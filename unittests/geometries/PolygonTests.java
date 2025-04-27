@@ -99,50 +99,67 @@ class PolygonTests {
     @Test
     public void testFindIntersections() {
 
-        // reusable vector for the tests
+        // Reusable vector for ray direction in the tests
         Vector v1 = new Vector(0, 0, 1);
-        // reusable polygon for the tests
+
+        // Reusable polygon object for intersection tests
         Polygon pol = new Polygon(new Point(0, 0, 1), new Point(2, 0, 1), new Point(2, 2, 1), new Point(0, 2, 1));
-        // reusable plane for the tests
+
+        // Reusable plane object for intersection tests
         Plane pl = new Plane(new Point(0, 0, 1), new Point(1, 0, 1), new Point(0, 1, 1));
-        // reusable ray for the tests
+
+        // Variable for reusable ray in the tests
         Ray ray;
-        // two type of errors:
-        // or the plane intersection incorrect
-        // or the polygon intersection incorrect
-        String errorInIntersectionPlane = "Wrong intersection with plane";
-        String errorBadIntersection = "Bad intersection";
 
         // ============ Equivalence Partitions Tests ==============
-        // TC01: The Point inside polygon
+
+        // TC01: Test case where the point is inside the polygon
         ray = new Ray(new Point(1, 1, 0), v1);
-        assertEquals(List.of(new Point(1, 1, 1)), pol.findIntersections(ray), errorBadIntersection);
+        assertEquals(List.of(new Point(1, 1, 1)), pol.findIntersections(ray),
+                "Unexpected intersection with polygon when the point is inside");
 
-        // TC02:Point in on edge
+        // TC02: Test case where the point is on the edge of the plane
         ray = new Ray(new Point(-1, 1, 0), v1);
-        assertEquals(List.of(new Point(-1, 1, 1)), pl.findIntersections(ray), errorInIntersectionPlane);
-        assertNull(pol.findIntersections(ray), errorBadIntersection);
+        // Check intersection with plane
+        assertEquals(List.of(new Point(-1, 1, 1)), pl.findIntersections(ray),
+                "Unexpected intersection with plane when the point is on the edge");
+        // Ensure no intersection with the polygon
+        assertNull(pol.findIntersections(ray), "Unexpected intersection with polygon when the point is on the edge");
 
-        // TC03: Point in on vertex
+        // TC03: Test case where the point is on the vertex of the polygon
         ray = new Ray(new Point(-1, -1, 0), v1);
-        assertEquals(List.of(new Point(-1, -1, 1)), pl.findIntersections(ray), errorInIntersectionPlane);
-        assertNull(pol.findIntersections(ray), errorBadIntersection);
+        // Check intersection with plane
+        assertEquals(List.of(new Point(-1, -1, 1)), pl.findIntersections(ray),
+                "Unexpected intersection with plane when the point is on the vertex");
+        // Ensure no intersection with the polygon
+        assertNull(pol.findIntersections(ray), "Unexpected intersection with polygon when the point is on the vertex");
 
         // =============== Boundary Values Tests ==================
-        // TC11: In vertex
+
+        // TC11: Test case where the point is exactly on a vertex of the polygon
         ray = new Ray(new Point(0, 2, 0), v1);
-        assertEquals(List.of(new Point(0, 2, 1)), pl.findIntersections(ray), errorInIntersectionPlane);
-        assertNull(pol.findIntersections(ray), errorBadIntersection);
+        // Check intersection with plane at the vertex
+        assertEquals(List.of(new Point(0, 2, 1)), pl.findIntersections(ray),
+                "Unexpected intersection with plane when the point is exactly on a vertex");
+        // Ensure no intersection with the polygon
+        assertNull(pol.findIntersections(ray), "Unexpected intersection with polygon when the point is exactly on a vertex");
 
-        // TC12: On edge
+        // TC12: Test case where the point is exactly on the edge of the polygon
         ray = new Ray(new Point(0, 1, 0), v1);
-        assertEquals(List.of(new Point(0, 1, 1)), pl.findIntersections(ray), errorInIntersectionPlane);
-        assertNull(pol.findIntersections(ray), errorBadIntersection);
+        // Check intersection with plane at the edge
+        assertEquals(List.of(new Point(0, 1, 1)), pl.findIntersections(ray),
+                "Unexpected intersection with plane when the point is on the edge");
+        // Ensure no intersection with the polygon
+        assertNull(pol.findIntersections(ray), "Unexpected intersection with polygon when the point is on the edge");
 
-        // TC13: On edge continuation
+        // TC13: Test case where the point is on the continuation of the edge
         ray = new Ray(new Point(0, 3, 0), v1);
-        assertEquals(List.of(new Point(0, 3, 1)), pl.findIntersections(ray), errorInIntersectionPlane);
-        assertNull(pol.findIntersections(ray), errorBadIntersection);
+        // Check intersection with plane at the continuation of the edge
+        assertEquals(List.of(new Point(0, 3, 1)), pl.findIntersections(ray),
+                "Unexpected intersection with plane when the point is on the continuation of the edge");
+        // Ensure no intersection with the polygon
+        assertNull(pol.findIntersections(ray), "Unexpected intersection with polygon when the point is on the continuation of the edge");
+
 
     }
 }

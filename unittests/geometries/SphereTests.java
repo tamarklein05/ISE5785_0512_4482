@@ -1,10 +1,9 @@
 package geometries;
 
 import org.junit.jupiter.api.Test;
-import primitives.Point;
-import primitives.Ray;
-import primitives.Vector;
+import primitives.*;
 
+import java.util.Comparator;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,7 +12,19 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for geometries.Sphere class
  */
 class SphereTests {
+    private final double sqrt075 = Math.sqrt(0.75);
 
+    private final Vector v1 = new Vector(1, 0, 1);
+    private final Vector v2 = new Vector(0, -1, 0);
+    private final Vector v3 = new Vector(0, 1, 0);
+    private final Vector v4 = new Vector(1, 1, 1);
+    private final Point p1 = new Point(1, 0, 0);
+    private final Point p2 = new Point(0, 1, 1);
+    private final Point p3 = new Point(0, 2, 1);
+    private final Point p4 = new Point(0, -1, 1);
+    private final Point p5 = new Point(0, 0.5, 1);
+    private final Point p7 = new Point(0, sqrt075, 1.5);
+    private final Point p8 = new Point(0, 0, 1);
     /**
      * Test method for {@link geometries.Sphere#getNormal(primitives.Point)}.
      */
@@ -29,56 +40,69 @@ class SphereTests {
      */
     @Test
     public void testFindIntersections() {
-        Sphere sphere = new Sphere(new Point(1, 0, 0), 1d);
-        final Point gp1 = new Point(0.0651530771650466, 0.355051025721682, 0);
-        final Point gp2 = new Point(1.53484692283495, 0.844948974278318, 0);
-        final var exp = List.of(gp1, gp2);
-        final Vector v310 = new Vector(3, 1, 0);
-        final Vector v110 = new Vector(1, 1, 0);
-        final Point p01 = new Point(-1, 0, 0);
+        Sphere sphere = new Sphere(p8,1);
+
         // ============ Equivalence Partitions Tests ==============
-        // TC01: Ray's line is outside the sphere (0 points)
-        assertNull(sphere.findIntersections(new Ray(p01, v110)), "Ray's line out of sphere");
-        // TC02: Ray starts before and crosses the sphere (2 points)
-        final var result1 = sphere.findIntersections(new Ray(p01, v310));
-        assertNotNull(result1, "Can't be empty list");
-        assertEquals(2, result1.size(), "Wrong number of points");
-        assertEquals(exp, result1, "Ray crosses sphere");
-        // TC03: Ray starts inside the sphere (1 point)
-        final var result2 = sphere.findIntersections(new Ray(new Point(0.5, 0, 0), v310));
-        assertNotNull(result2, "Can't be empty list");
-        // TC04: Ray starts after the sphere (0 points)
-        assertNull(sphere.findIntersections(new Ray(new Point(3, 0, 0), v310)), "Ray's line out of sphere");
-        // =============== Boundary Values Tests ==================
-        // **** Group 1: Ray's line crosses the sphere (but not the center)
-        // TC11: Ray starts at sphere and goes inside (1 point)
-        assertEquals(List.of(gp1), sphere.findIntersections(new Ray(gp1, v310)), "Ray starts at sphere and goes inside");
-        // TC12: Ray starts at sphere and goes outside (0 points)
-        assertNull(sphere.findIntersections(new Ray(gp1, v110)), "Ray starts at sphere and goes outside");
-        // **** Group 2: Ray's line goes through the center
-        // TC21: Ray starts before the sphere (2 points)
-        assertEquals(exp, sphere.findIntersections(new Ray(p01, v310)), "Ray starts before the sphere");
-        // TC22: Ray starts at sphere and goes inside (1 point)
-        assertEquals(List.of(gp2), sphere.findIntersections(new Ray(gp2, v310)), "Ray starts at sphere and goes inside");
-        // TC23: Ray starts inside (1 point)
-        assertEquals(List.of(gp2), sphere.findIntersections(new Ray(new Point(1.5, 0, 0), v310)), "Ray starts inside");
-        // TC24: Ray starts at the center (1 point)
-        assertEquals(List.of(new Point(2, 0, 0)), sphere.findIntersections(new Ray(new Point(1, 0, 0), v310)), "Ray starts at the center");
-        // TC25: Ray starts at sphere and goes outside (0 points)
-        assertNull(sphere.findIntersections(new Ray(gp2, v110)), "Ray starts at sphere and goes outside");
-        // TC26: Ray starts after sphere (0 points)
-        assertNull(sphere.findIntersections(new Ray(new Point(3, 0, 0), v310)), "Ray starts after sphere");
-        // **** Group 3: Ray's line is tangent to the sphere (all tests 0 points)
-        // TC31: Ray starts before the tangent point
-        assertNull(sphere.findIntersections(new Ray(new Point(0, 1, 0), new Vector(1, 0, 0))), "Ray starts before the tangent point");
-        // TC32: Ray starts at the tangent point
-        assertNull(sphere.findIntersections(new Ray(new Point(0, 1, 0), new Vector(1, 0, 0))), "Ray starts at the tangent point");
-        // TC33: Ray starts after the tangent point
-        assertNull(sphere.findIntersections(new Ray(new Point(0, 1, 0), new Vector(-1, 0, 0))), "Ray starts after the tangent point");
-        // **** Group 4: Special cases
-        // TC41: Ray's line is outside sphere, ray is orthogonal to ray start to sphere's center line
-        assertNull(sphere.findIntersections(new Ray(new Point(0, 1, 0), new Vector(0, 0, 1))), "Ray's line is outside sphere");
-        // TC42: Ray's starts inside, ray is orthogonal to ray start to sphere's center line
-        assertNull(sphere.findIntersections(new Ray(new Point(0, 0.5, 0), new Vector(0, 0, 1))), "Ray's starts inside");
+        // TC01 The ray start inside the sphere
+        assertEquals(List.of(p7), sphere.findIntersections(new Ray(new Point(0, 0, 1.5), v3)), "Failed to find the intersection point when the ray start inside the sphere");
+
+        // TC02 The ray never intersect the sphere
+        assertNull(sphere.findIntersections(new Ray(new Point(0, 0, 3), v4)), "Failed to find the intersection point when the ray never intersect the sphere");
+
+        // TC03 The ray start outside the sphere and intersect the sphere twice
+        assertEquals(List.of(p7, new Point(0, -sqrt075, 1.5)), sphere.findIntersections(new Ray(new Point(0, 2, 1.5), v2)), "Failed to find the intersection points when the ray start outside the sphere and intersect the sphere twice");
+
+        // TC04 The ray start outside the sphere and the ray does not intersect the sphere
+        assertNull(sphere.findIntersections(new Ray(new Point(0, -2, 1.5), v2)), "Failed to find the intersection points when the ray start outside the sphere and not intersect the sphere");
+
+        // =============== Boundary Values Tests =================
+
+        // Test orthogonal rays:
+
+        // TC05 The ray is orthogonal to the sphere and start before the sphere
+        assertNull(sphere.findIntersections(new Ray(p3, new Vector(0, 0, 1))), "Failed to find the intersection point when the ray never intersect the sphere");
+
+        // TC06 The ray is orthogonal to the sphere and start in the sphere
+        assertEquals(List.of(new Point(0, 0.5, 1 - sqrt075)), sphere.findIntersections(new Ray(p5, new Vector(0, 0, -1))), "Failed to find the intersection point when the ray start inside the sphere");
+
+        //tests for tangential rays:
+
+        // TC07 The ray is tangential to the sphere and start before the sphere
+        assertNull(sphere.findIntersections(new Ray(new Point(-1, 1, 0), v1)), "Failed to find the intersection point when the ray never intersect the sphere");
+
+        // TC08 The ray is tangential to the sphere and start on the sphere
+        assertNull(sphere.findIntersections(new Ray(p2, v1)), "Failed to find the intersection point when the ray never intersect the sphere");
+
+        // TC09 The ray is tangential to the sphere and start after the sphere
+        assertNull(sphere.findIntersections(new Ray(new Point(1, 1, 2), v1)), "Failed to find the intersection point when the ray never intersect the sphere");
+
+
+        //tests for rays that are not orthogonal nor tangential to the sphere(not reach middle of the sphere):
+
+        // TC10 The ray start on the sphere and intersect the sphere
+        assertEquals(List.of(new Point(-2.0 / 3, 1.0 / 3, 1.0 / 3)), sphere.findIntersections(new Ray(p2, new Vector(-1, -1, -1))), "Failed to find the intersection point when the ray start on the sphere and intersect the sphere");
+
+        // TC11 The ray start on the sphere and does not intersect the sphere
+        assertNull(sphere.findIntersections(new Ray(p2, v4)), "Failed to find the intersection point when the ray start on the sphere and doesn't intersect the sphere");
+
+        //test that reach the middle of the sphere:
+
+        // TC12 The ray start on the sphere and reach the middle of the sphere
+        assertEquals(List.of(p4), sphere.findIntersections(new Ray(p2, v2)), "Failed to find the intersection point when the ray start on the sphere and reach the middle of the sphere");
+
+        // TC13 The ray start before the sphere and reach the middle of the sphere
+        assertEquals(List.of(p2, p4), sphere.findIntersections(new Ray(p3, v2)).stream().sorted(Comparator.comparingDouble(p -> p.distance(new Point(-1, 0, 0)))).toList(), "Failed to find the intersection point when the ray start before the sphere and reach the middle of the sphere");
+
+        //TC14 The ray start in the middle of the sphere
+        assertEquals(List.of(p2), sphere.findIntersections(new Ray(p8, v3)), "Failed to find the intersection point when the ray start in the middle of the sphere");
+
+        //TC15 the run on the sphere and does not reach the middle of the sphere because the direction is opposite
+        assertNull(sphere.findIntersections(new Ray(p2, v3)), "Failed to find the intersection point when the ray start on the sphere and doesn't reach the middle of the sphere");
+
+        //TC16 the run after the sphere and does not reach the middle of the sphere because the direction is opposite
+        assertNull(sphere.findIntersections(new Ray(p3, v3)), "Failed to find the intersection point when the ray start after the sphere and doesn't reach the middle of the sphere");
+
+        //TC17 the run in the sphere and does not reach the middle of the sphere because the direction is opposite
+        assertEquals(List.of(p2), sphere.findIntersections(new Ray(p5, v3)), "Failed to find the intersection point when the ray start in the sphere and doesn't reach the middle of the sphere");
     }
 }

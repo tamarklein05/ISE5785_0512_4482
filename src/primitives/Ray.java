@@ -28,6 +28,28 @@ public final class Ray {
         this.direction = direction.normalize();
     }
 
+    /**
+     * Returns the point at a given parameter value along the ray.
+     * <p>
+     * The point is calculated by adding the direction vector scaled by the parameter t
+     * to the ray's starting point (head). If t is zero, the method returns the head point itself.
+     *
+     * @param t The parameter value along the ray. A value of zero corresponds to the head point of the ray.
+     * @return The point at the given parameter t along the ray.
+     */
+    public Point getPoint(double t) {
+        // if t is zero, return the head point
+        if(Util.isZero(t))
+            return head;
+        return head.add(direction.scale(t));
+    }
+
+    public Vector getDirection() {
+        return direction;
+    }
+    public Point getHead() {
+        return head;
+    }
 
     @Override
     public boolean equals(Object obj) {
@@ -37,22 +59,9 @@ public final class Ray {
                 && direction.equals(other.direction);
     }
 
-    public Point getPoint(double t) {
-        // if t is zero, return the head point
-        if(Util.isZero(t))
-            return head;
-        return head.add(direction.scale(t));
-    }
 
     @Override
     public String toString() {
         return "" + head + direction;
-    }
-
-    public Vector getDirection() {
-        return direction;
-    }
-    public Point getHead() {
-        return head;
     }
 }

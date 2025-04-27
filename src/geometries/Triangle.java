@@ -3,6 +3,7 @@ package geometries;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
+
 import java.util.List;
 
 /**
@@ -24,20 +25,30 @@ public class Triangle extends Polygon {
 
     @Override
     public List<Point> findIntersections(Ray ray) {
+
+        // Find the intersection points between the ray and the plane of the triangle
         List<Point> points = plane.findIntersections(ray);
+
+        // If there are no intersection points, the ray does not intersect the triangle
         if (points == null) {
             return null;
         }
+
+        // Get the first (and only) intersection point with the plane
         Point p = points.getFirst();
-        if(p.equals(vertices.get(0)) || p.equals(vertices.get(1)) || p.equals(vertices.get(2)))
+
+        // If the intersection point is exactly one of the triangle's vertices, we consider no intersection
+        if (p.equals(vertices.get(0)) || p.equals(vertices.get(1)) || p.equals(vertices.get(2)))
             return null;
 
-        // Calculate vectors
+        // Calculate vectors from vertex 0 to the other two vertices
         Vector v0 = vertices.get(1).subtract(vertices.get(0));
         Vector v1 = vertices.get(2).subtract(vertices.get(0));
+
+        // Calculate vector from vertex 0 to the intersection point
         Vector v2 = p.subtract(vertices.get(0));
 
-        // Compute dot products
+        // Compute dot products needed for barycentric coordinates
         double dot00 = v0.dotProduct(v0);
         double dot01 = v0.dotProduct(v1);
         double dot02 = v0.dotProduct(v2);
@@ -46,23 +57,28 @@ public class Triangle extends Polygon {
 
         /*
          * Compute barycentric coordinates:
-         * to use the barycentric coordinates to determine if a point is inside a triangle,
-         * we need to compute the barycentric coordinates of the point with respect to the triangle.
-         * after some proofs, we found that:
-         * d00 * v + d01 * u = d02
-         * d01 * v + d11 * u = d12
-         * so we can use Cramer's rule to solve the equations and found v, u and w
+         * To determine if the point lies inside the triangle, we solve a system of two equations
+         * using the dot products we computed. The system is:
+         *   d00 * v + d01 * u = d02
+         *   d01 * v + d11 * u = d12
+         * Using Cramer's rule, we solve for u and v, and then compute w = 1 - u - v
          */
 
-        // Compute Barycentric coordinates
-        double invdet = 1 / (dot00 * dot11 - dot01 * dot01);// 1 / determinant of the equation before
-        double u = (dot11 * dot02 - dot01 * dot12) * invdet;
-        double v = (dot00 * dot12 - dot01 * dot02) * invdet;
+        // Calculate the inverse of the determinant of the system (for efficiency)
+        double inverse = 1 / (dot00 * dot11 - dot01 * dot01);
+
+        // Solve for barycentric coordinates u and v
+        double u = (dot11 * dot02 - dot01 * dot12) * inverse;
+        double v = (dot00 * dot12 - dot01 * dot02) * inverse;
+
+        // Compute w as 1 - u - v
         double w = 1.0 - u - v;
 
-        // Check if point is in triangle
+        // Check if the point lies strictly inside the triangle
+        // (All barycentric coordinates must be positive, and their sum must be 1)
         if (u > 0 && v > 0 && w > 0 && u + v + w <= 1) {
-            return points;
+            return points; // Intersection point is inside the triangle
         }
-        return null;    }
+        return null; // Otherwise, the intersection point is outside the triangle
+    }
 }

@@ -2,8 +2,10 @@ package geometries;
 
 import org.junit.jupiter.api.Test;
 import primitives.Point;
-import primitives.Vector;
 import primitives.Ray;
+import primitives.Vector;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,13 +14,23 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class PlaneTests {
 
+    // Define points and vectors to be used in multiple tests
+    private final Point p1 = new Point(0, 1, 1);
+    private final Point p2 = new Point(0, 0, 2);
+    private final Point p3 = new Point(0, 0, 1);
+    private final Vector v1 = new Vector(0, 1, 1);
+    private final Vector v2 = new Vector(0, 0, 1);
+    private final Vector v3 = new Vector(0, 1, 0);
+    private final Vector v4 = new Vector(0, 0, 1);
+    private final Plane plane = new Plane(p3, v4);
+
     /**
      * Test method for {@link geometries.Plane#Plane(primitives.Point, primitives.Point, primitives.Point)}.
      */
     @Test
     void testConstructor() {
         // ============ Equivalence Partitions Tests ==============
-        // TC01: Verify successful Plane construction
+        // TC01: Verify successful Plane construction when points are not on the same line
         assertDoesNotThrow(() -> new Plane(new Point(1, 0, 0), new Point(0, 1, 0), new Point(0, 0, 1)), "Failed to create a valid plane");
 
         // =============== Boundary Values Tests =================
@@ -66,17 +78,34 @@ class PlaneTests {
     @Test
     void testFindIntersections() {
         // ============ Equivalence Partitions Tests ==============
-        // TC01: Test for a plane that the ray intersects with the plane
-        Plane plane = new Plane(new Point(1, 0, 0), new Point(0, 1, 0), new Point(0, 0, 1));
-        Ray ray = new Ray(new Point(1, 1, 1), new Vector(-1, -1, -1));
-        assertEquals(1, plane.findIntersections(ray).size(), "Failed to find intersection point between the ray and the plane");
 
-        // TC02: Test for a plane that the ray is parallel to the plane
-        ray = new Ray(new Point(1, 1, 1), new Vector(1, 1, 1));
-        assertEquals(0, plane.findIntersections(ray).size(), "Failed to find intersection point between the ray and the plane");
+        // TC01: Verifying that the method returns null when no intersection occurs
+        assertNull(plane.findIntersections(new Ray(p2, v1)), "Failed to find the intersection point when the ray does not intersect the plane");
 
-        // TC03: Test for a plane that the ray is on the same line with the plane
-        ray = new Ray(new Point(1, 0, 0), new Vector(-1, -1, -1));
-        assertEquals(0, plane.findIntersections(ray).size(), "Failed to find intersection point between the ray and the plane");
+        // TC02: Verifying that the method returns the expected intersection point
+        assertEquals(List.of(p1), plane.findIntersections(new Ray(p2, new Vector(0, 1, -1))), "Failed to find the intersection point when the ray intersect the plane");
+
+        // =============== Boundary Values Tests =================
+
+        // TC03: Verifying that the method correctly returns null when the ray is parallel to the plane
+        assertNull(plane.findIntersections(new Ray(p2, v3)), "Failed to find the intersection point when the ray is parallel to the plane");
+
+        // TC04: Verifying that the method returns null, since the ray does not intersect the plane
+        assertNull(plane.findIntersections(new Ray(p1, v3)), "Failed to find the intersection point when the ray is parallel to the plane and included in the plane");
+
+        // TC05: Verifying that the intersection point is correctly identified
+        assertEquals(List.of(p3), plane.findIntersections(new Ray(new Point(0, 0, -1), v2)), "Failed to find the intersection point when the ray is orthogonal to the plane");
+
+        // TC06: Test that the ray is orthogonal to the plane and start in the plane
+        assertNull(plane.findIntersections(new Ray(p3, v2)), "Failed to find the intersection point when the ray is orthogonal to the plane and start in the plane");
+
+        // TC07: Test that the ray is orthogonal to the plane and start outside the plane
+        assertNull(plane.findIntersections(new Ray(p2, v2)), "Failed to find the intersection point when the ray is orthogonal to the plane and start outside the plane");
+
+        // TC08: Test that the ray start on the plane
+        assertNull(plane.findIntersections(new Ray(p1, v1)), "Failed to find the intersection point when the ray start at the plane");
+
+        // TC09: Test that the ray start at the plane at the point that sent to the constructor
+        assertNull(plane.findIntersections(new Ray(p3, v1)), "Failed to find the intersection point when the ray start at the plane at the point that sent to the constructor");
     }
 }

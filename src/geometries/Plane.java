@@ -57,16 +57,24 @@ public class Plane extends Geometry {
 
     @Override
     public List<Point> findIntersections(Ray ray) {
+        // Get the direction vector of the ray
         Vector direction = ray.getDirection();
+
+        // Get the starting point (origin) of the ray
         Point p0 = ray.getPoint(0);
-        // If the ray is parallel to the plane or originates at the reference point q, there is no intersection
+
+        // Check if the ray is parallel to the plane (dot product == 0)
+        // or if the ray originates exactly at the reference point q of the plane
+        // In both cases, there is no intersection
         if (Util.isZero(direction.dotProduct(normal)) || q.equals(p0))
             return null;
 
-        // Compute the intersection distance t using the plane equation
+        // Calculate the scalar t which represents how far along the ray the intersection occurs
+        // Using the plane equation: (q - p0) · normal / direction · normal
         double t = normal.dotProduct(q.subtract(p0)) / normal.dotProduct(direction);
 
-        // If t is negative or zero, the intersection is behind or on the ray's origin, so return null
-        return t <= 0 ? null : List.of(p0.add(direction.scale(t)));
+        // If t is zero or negative, the intersection point is behind or on the ray's starting point
+        // Therefore, no valid intersection in the ray's positive direction
+        return t <= 0 ? null : List.of(p0.add(direction.scale(t))); // Calculate the intersection point: p0 + t * direction
     }
 }

@@ -29,12 +29,6 @@ public class Sphere extends RadialGeometry {
         this.center = center;
     }
 
-    /**
-     * Returns the normal vector to the sphere at a given point on its surface.
-     *
-     * @param point the point on the sphere's surface
-     * @return the normal vector at the given point
-     */
     @Override
     public Vector getNormal(Point point) {
         return point.subtract(center).normalize();
@@ -42,33 +36,52 @@ public class Sphere extends RadialGeometry {
 
     @Override
     public List<Point> findIntersections(Ray ray) {
+
+        // Get the starting point (origin) of the ray
         Point p0 = ray.getPoint(0);
+
+        // Get the direction vector of the ray
         Vector dir = ray.getDirection();
 
-        // if the ray starts at the center of the sphere
+        // Special case: if the ray starts exactly at the center of the sphere
         if (center.equals(p0))
+            // The intersection point is along the ray direction at a distance of the radius
             return List.of(p0.add(dir.scale(radius)));
 
+        // Vector from ray origin to sphere center
         Vector u = (center.subtract(p0));
-        double tm = dir.dotProduct(u);
-        double d = Util.alignZero(Math.sqrt(u.lengthSquared() - tm * tm));
-        if (d >= radius)
+
+        // Project vector u onto the ray direction to find centerProjection (the distance along the ray to the closest approach)
+        double centerProjection = dir.dotProduct(u);
+
+        // Compute the perpendicular distance from the center to the ray
+        double centerToRayDistance = Util.alignZero(Math.sqrt(u.lengthSquared() - centerProjection * centerProjection));
+
+        // If the distance from the center to the ray is greater than or equal to the radius, there is no intersection
+        if (centerToRayDistance >= radius)
             return null;
 
-        double th = Math.sqrt(radius * radius - d * d);
-        double t1 = Util.alignZero(tm - th);
-        double t2 = Util.alignZero(tm + th);
+        // Compute the distance from the point of closest approach to the intersection points
+        double th = Math.sqrt(radius * radius - centerToRayDistance * centerToRayDistance);
 
-        // if the ray starts before the sphere
+        // Compute the two intersection distances along the ray
+        double t1 = Util.alignZero(centerProjection - th);
+        double t2 = Util.alignZero(centerProjection + th);
+
+        // Case 1: the ray starts before the sphere and intersects at two points
         if (t1 > 0 && t2 > 0)
-            return List.of(p0.add(dir.scale(t1)), p0.add(dir.scale(t2)));
+            return List.of(
+                    p0.add(dir.scale(t1)), // First intersection point
+                    p0.add(dir.scale(t2)) // Second intersection point
+            );
 
-        // if the ray starts inside the sphere
+        // Case 2: the ray starts inside the sphere and intersects once as it exits
         if (t1 > 0)
             return List.of(p0.add(dir.scale(t1)));
         if (t2 > 0)
             return List.of(p0.add(dir.scale(t2)));
 
+        // No valid intersections in the ray's positive direction
         return null;
     }
 }

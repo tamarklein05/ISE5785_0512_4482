@@ -98,37 +98,60 @@ public class Polygon extends Geometry {
 
     @Override
     public List<Point> findIntersections(Ray ray) {
-        // Initialize a list to hold the normals of the edges of the polygonal base
-        List<Vector> normals = new LinkedList<>();
+
+        // Initialize a list to hold the normals (perpendicular vectors) of the polygon's edges
+        List<Vector> edgeNormals = new LinkedList<>();
 
         // Get the starting point and direction of the ray
-        final Point startPoint = ray.getPoint(0);
-        final Vector dir = ray.getDirection();
+        final Point rayOrigin = ray.getPoint(0);
+        final Vector rayDirection = ray.getDirection();
 
-        // Calculate the normal vector for each edge of the polygonal base
-        Vector v1 = vertices.getFirst().subtract(startPoint);
-        for (Point p : vertices.subList(1, size)) {
-            Vector v2 = p.subtract(startPoint);
-            normals.add(v1.crossProduct(v2).normalize());
-            v1 = v2;
+        // Calculate the normal vector for each edge of the polygonal base:
+
+        // Start with the first vector from the ray origin to the first vertex
+        Vector vectorToPreviousVertex = vertices.getFirst().subtract(rayOrigin);
+
+        // Iterate over each vertex (starting from the second one)
+        for (Point vertex : vertices.subList(1, size)) {
+            // Create the vector from the ray origin to the current vertex
+            Vector vectorToCurrentVertex = vertex.subtract(rayOrigin);
+
+            // Calculate the normal of the triangle formed by rayOrigin, previous vertex, and current vertex
+            edgeNormals.add(vectorToPreviousVertex.crossProduct(vectorToCurrentVertex).normalize());
+
+            // Update for the next iteration
+            vectorToPreviousVertex = vectorToCurrentVertex;
         }
-        // Add the normal for the edge connecting the last vertex to the first vertex
-        normals.add(vertices.getLast().subtract(startPoint).crossProduct(vertices.getFirst().subtract(startPoint)).normalize());
 
-        // Determine if the ray direction is consistently on one side of all the polygon's edges
-        boolean allPositive = dir.dotProduct(normals.getFirst()) > 0;
-        for (Vector normal : normals) {
-            double s = dir.dotProduct(normal);
-            // If the dot product is zero or if it changes sign, the ray does not intersect the polygon's base
-            if (Util.isZero(s) || (s > 0 != allPositive)) {
+        // Add the normal for the edge connecting the last vertex back to the first vertex
+        edgeNormals.add(
+                vertices.getLast().subtract(rayOrigin)
+                        .crossProduct(vertices.getFirst().subtract(rayOrigin))
+                        .normalize()
+        );
+
+        // Determine if the ray direction is consistently on one side of all the polygon's edges:
+
+        // Check the initial side (positive or negative) based on the first edge normal
+        boolean allDotProductsPositive = rayDirection.dotProduct(edgeNormals.getFirst()) > 0;
+
+        // Verify that all dot products have the same sign
+        for (Vector edgeNormal : edgeNormals) {
+            double dotProduct = rayDirection.dotProduct(edgeNormal);
+
+            // If the dot product is zero (ray is parallel to edge) or changes sign, no intersection occurs
+            if (Util.isZero(dotProduct) || (dotProduct > 0 != allDotProductsPositive)) {
                 return null;
             }
         }
 
-        // Create a plane defined by the first three vertices of the polygon
-        Plane plane = new Plane(vertices.getFirst(), vertices.get(1), vertices.get(2));
+        // If the ray passes the side test for all edges, check the intersection with the base plane:
 
-        // Find and return the intersection points of the ray with the plane
-        return plane.findIntersections(ray);
+        // Create the base plane defined by the first three vertices
+        Plane basePlane = new Plane(vertices.getFirst(), vertices.get(1), vertices.get(2));
+
+        // Find and return the intersection points of the ray with the base plane
+        return basePlane.findIntersections(ray);
+
     }
 }
