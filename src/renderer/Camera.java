@@ -80,23 +80,6 @@ public class Camera implements Cloneable {
         }
 
         /**
-         * Sets the orientation vectors of the camera.
-         *
-         * @param vTo the view direction vector
-         * @param vUp the up direction vector
-         * @return this builder
-         * @throws IllegalArgumentException if the vectors are not orthogonal
-         */
-        public Builder setDirection(Vector vTo, Vector vUp) {
-            if (!Util.isZero(vTo.dotProduct(vUp))) {
-                throw new IllegalArgumentException("vTo and vUp must be orthogonal");
-            }
-            camera.vTo = vTo.normalize();
-            camera.vUp = vUp.normalize();
-            return this;
-        }
-
-        /**
          * Sets the view plane size.
          *
          * @param width  the width of the view plane
@@ -129,6 +112,23 @@ public class Camera implements Cloneable {
         }
         public Builder setResolution(double nX,double nY) {
           return this;
+        }
+
+        /**
+         * Sets the orientation vectors of the camera.
+         *
+         * @param vTo the view direction vector
+         * @param vUp the up direction vector
+         * @return this builder
+         * @throws IllegalArgumentException if the vectors are not orthogonal
+         */
+        public Builder setDirection(Vector vTo, Vector vUp) {
+            if (!Util.isZero(vTo.dotProduct(vUp))) {
+                throw new IllegalArgumentException("vTo and vUp must be orthogonal");
+            }
+            camera.vTo = vTo.normalize();
+            camera.vUp = vUp.normalize();
+            return this;
         }
 
         /**
@@ -173,8 +173,9 @@ public class Camera implements Cloneable {
         }
 
 
-
-
+        public Builder setResolution(int nX, int nY) {
+            return this;
+        }
 
         /**
          * Builds and returns a {@code Camera} object after validation.
