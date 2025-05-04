@@ -127,6 +127,52 @@ public class Camera implements Cloneable {
             camera.distance = distance;
             return this;
         }
+        public Builder setResolution(double nX,double nY) {
+          return this;
+        }
+
+        /**
+         * Sets the direction using a point the camera looks at, and an approximate "up" vector.
+         *
+         * @param target the point to look at
+         * @param approxUp approximate up vector
+         * @return this builder
+         * @throws IllegalArgumentException if target or approxUp is null
+         */
+        public Builder setDirection(Point target, Vector approxUp) {
+            if (target == null || approxUp == null) {
+                throw new IllegalArgumentException("Target point and up vector must not be null");
+            }
+
+            if (camera.p0 == null) {
+                throw new IllegalArgumentException("Camera location (p0) must be set before calling setDirection with a target point");
+            }
+
+            // compute vTo = target - p0
+            Vector vTo = target.subtract(camera.p0).normalize();
+
+            // compute vRight = vTo x approxUp
+            Vector vRight = vTo.crossProduct(approxUp).normalize();
+
+            // compute correct vUp = vRight x vTo
+            Vector vUp = vRight.crossProduct(vTo).normalize();
+
+            // use existing method
+            return setDirection(vTo, vUp);
+        }
+
+        /**
+         * Sets the direction using only a point the camera looks at.
+         * Assumes default up direction as (0, 1, 0).
+         *
+         * @param target the point to look at
+         * @return this builder
+         */
+        public Builder setDirection(Point target) {
+            return setDirection(target, new Vector(0, 1, 0));
+        }
+
+
 
         /**
          * Builds and returns a {@code Camera} object after validation.
