@@ -183,7 +183,6 @@ public class Camera implements Cloneable {
          * @return the constructed {@code Camera}
          * @throws MissingResourceException   if any required field is not set
          * @throws IllegalArgumentException   if vectors are not orthogonal or normalized
-         * @throws RuntimeException           if cloning fails
          */
         public Camera build() {
             final String className = "Camera";
@@ -219,7 +218,8 @@ public class Camera implements Cloneable {
                 // Return a defensive copy
                 return (Camera) camera.clone();
             } catch (CloneNotSupportedException e) {
-                throw new RuntimeException(e);
+                //throw new RuntimeException(e);
+                return null;
             }
         }
     }

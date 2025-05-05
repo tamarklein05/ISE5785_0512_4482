@@ -7,6 +7,10 @@ package primitives;
  */
 public class Vector extends Point {
 
+    public static final Vector AXIS_X = new Vector(1, 0, 0);
+    public static final Vector AXIS_Y = new Vector(0, 1, 0);
+    public static final Vector AXIS_Z = new Vector(0, 0, 1);
+
     /**
      * Constructs a vector using the provided x, y, and z components.
      * Throws an IllegalArgumentException if the vector is a zero vector.
