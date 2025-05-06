@@ -3,9 +3,9 @@ package renderer;
 import primitives.*;
 import scene.Scene;
 
-import static renderer.RayTracerType.SIMPLE;
-
 import java.util.MissingResourceException;
+
+import static renderer.RayTracerType.SIMPLE;
 
 /**
  * The {@code Camera} class represents a pinhole camera in 3D space.
@@ -71,17 +71,38 @@ public class Camera implements Cloneable {
     }
 
     public Camera renderImage() {
-        throw new UnsupportedOperationException();
+        int ny = imageWriter.nX();
+        int nx = imageWriter.nY();
+        for (int i = 0; i < ny; i++) {
+            for (int j = 0; j < nx; j++) {
+                castRay(nx, ny, i, j);
+            }
+        }
+        return this;
     }
 
     public Camera printGrid(int interval, Color color) {
-        throw new UnsupportedOperationException();
+        for(int i = 0; i < imageWriter.nX(); i++) {
+            for(int j = 0; j < imageWriter.nY(); j++) {
+                if(i % interval == 0 || j % interval == 0) {
+                    imageWriter.writePixel(j, i, color);
+                }
+            }
+        }
+        return this;
     }
 
     public Camera writeToImage(String name) {
         this.imageWriter.writeToImage(name);
         return this;
     }
+    private void castRay(int nx, int ny, int i, int j) {
+        Ray ray = constructRay(nx, ny, j, i);
+        Color color = rayTracer.traceRay(ray);
+        imageWriter.writePixel(j, i, color);
+
+    }
+
 
     /**
      * Builder class for constructing {@code Camera} instances.
@@ -263,6 +284,10 @@ public class Camera implements Cloneable {
                 //throw new RuntimeException(e);
                 return null;
             }
+
         }
+
+
+
     }
 }
