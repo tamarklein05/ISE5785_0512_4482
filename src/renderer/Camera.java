@@ -1,6 +1,9 @@
 package renderer;
 
 import primitives.*;
+import scene.Scene;
+
+import static renderer.RayTracerType.SIMPLE;
 
 import java.util.MissingResourceException;
 
@@ -19,6 +22,11 @@ public class Camera implements Cloneable {
     private double width = 0d;      // View plane width
     private double height = 0d;     // View plane height
     private double distance = 0d;   // Distance from camera to view plane
+
+    private ImageWriter imageWriter;
+    private RayTracerBase rayTracer;
+    private int nX = 1;
+    private int nY = 1;
 
     /**
      * Private constructor to enforce object creation through the builder.
@@ -62,11 +70,25 @@ public class Camera implements Cloneable {
         return new Ray(p0, pIJ.subtract(p0).normalize());
     }
 
+    public Camera renderImage() {
+        throw new UnsupportedOperationException();
+    }
+
+    public Camera printGrid(int interval, Color color) {
+        throw new UnsupportedOperationException();
+    }
+
+    public Camera writeToImage(String name) {
+        this.imageWriter.writeToImage(name);
+        return this;
+    }
+
     /**
      * Builder class for constructing {@code Camera} instances.
      */
     public static class Builder {
         private final Camera camera = new Camera();
+
 
         /**
          * Sets the camera position.
@@ -110,8 +132,9 @@ public class Camera implements Cloneable {
             camera.distance = distance;
             return this;
         }
-        public Builder setResolution(double nX,double nY) {
-          return this;
+
+        public Builder setResolution(double nX, double nY) {
+            return this;
         }
 
         /**
@@ -134,7 +157,7 @@ public class Camera implements Cloneable {
         /**
          * Sets the direction using a point the camera looks at, and an approximate "up" vector.
          *
-         * @param target the point to look at
+         * @param target   the point to look at
          * @param approxUp approximate up vector
          * @return this builder
          * @throws IllegalArgumentException if target or approxUp is null
@@ -174,6 +197,17 @@ public class Camera implements Cloneable {
 
 
         public Builder setResolution(int nX, int nY) {
+            camera.nX = nX;
+            camera.nY = nY;
+            return this;
+        }
+
+        public Builder setRayTracer(Scene scene, RayTracerType type) {
+            if (type == SIMPLE) {
+                camera.rayTracer = new SimpleRayTracer(scene);
+            } else {
+                camera.rayTracer = null;
+            }
             return this;
         }
 
@@ -181,8 +215,8 @@ public class Camera implements Cloneable {
          * Builds and returns a {@code Camera} object after validation.
          *
          * @return the constructed {@code Camera}
-         * @throws MissingResourceException   if any required field is not set
-         * @throws IllegalArgumentException   if vectors are not orthogonal or normalized
+         * @throws MissingResourceException if any required field is not set
+         * @throws IllegalArgumentException if vectors are not orthogonal or normalized
          */
         public Camera build() {
             final String className = "Camera";
@@ -201,9 +235,17 @@ public class Camera implements Cloneable {
                 throw new MissingResourceException(description, className, "height");
             if (camera.distance == 0d)
                 throw new MissingResourceException(description, className, "distance");
-
+            if (camera.nX <= 0)
+                throw new MissingResourceException(description, className, "nX");
+            if (camera.nY <= 0)
+                throw new MissingResourceException(description, className, "nY");
+            camera.imageWriter = new ImageWriter(camera.nX, camera.nY);
             // Compute the right vector using cross product
             camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
+
+            if (camera.rayTracer == null)
+                setRayTracer(null, SIMPLE);
+
 
             // Ensure all vectors are orthogonal and normalized
             if (!Util.isZero(camera.vTo.dotProduct(camera.vRight)) ||

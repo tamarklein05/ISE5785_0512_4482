@@ -3,25 +3,18 @@ package renderer;
 import org.junit.jupiter.api.Test;
 import primitives.Color;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class ImageWriterTests {
 
     @Test
     void FirstImage() {
-        assertDoesNotThrow(() -> {
-            Color yellow = new Color(java.awt.Color.YELLOW);
-            Color red = new Color(java.awt.Color.RED);
-            ImageWriter imageWriter = new ImageWriter(801, 501);
-            for (int i = 0; i <= 800; i++) {
-                for (int j = 0; j <= 500; j++) {
-                    if (i % 50 == 0 || j % 50 == 0) {
-                        imageWriter.writePixel(i, j, red);
-                    } else {
-                        imageWriter.writePixel(i, j, yellow);
-                    }
-                }
-            }
-        }, "Failed to create image");
+        Color yellow = new Color(255, 255, 0);
+        Color red = new Color(255, 0, 0);
+        ImageWriter imageWriter = new ImageWriter(800, 500);
+        int nX = imageWriter.nX();
+        int nY = imageWriter.nY();
+        for (int j = 0; j < nX; j++)
+            for (int i = 0; i < nY; i++)
+                imageWriter.writePixel(j, i, (j % 50 == 0) || (i % 50 == 0) ? red : yellow);
+        imageWriter.writeToImage("images");
     }
 }
