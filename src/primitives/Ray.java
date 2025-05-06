@@ -1,4 +1,5 @@
 package primitives;
+import java.util.List;
 
 /**
  * This class represents a ray in 3D space. A ray is defined by a starting point (head) and a direction vector.
@@ -63,5 +64,23 @@ public final class Ray {
     @Override
     public String toString() {
         return "" + head + direction;
+    }
+
+    /**
+     *  method to find the closest point to the head of the ray
+     * @param points list of points
+     * @return the closest point to the head of the ray
+     */
+    public Point findClosestPoint(List<Point> points) {
+        Point closest = null;
+        double minDistance = Double.POSITIVE_INFINITY;
+        for (Point point : points) {
+            double distance = head.distance(point);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closest = point;
+            }
+        }
+        return closest;
     }
 }
