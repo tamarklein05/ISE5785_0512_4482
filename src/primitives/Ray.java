@@ -1,4 +1,5 @@
 package primitives;
+
 import java.util.List;
 
 /**
@@ -40,7 +41,7 @@ public final class Ray {
      */
     public Point getPoint(double t) {
         // if t is zero, return the head point
-        if(Util.isZero(t))
+        if (Util.isZero(t))
             return head;
         return head.add(direction.scale(t));
     }
@@ -48,6 +49,7 @@ public final class Ray {
     public Vector getDirection() {
         return direction;
     }
+
     public Point getHead() {
         return head;
     }
@@ -66,21 +68,34 @@ public final class Ray {
         return "" + head + direction;
     }
 
+
     /**
-     *  method to find the closest point to the head of the ray
-     * @param points list of points
-     * @return the closest point to the head of the ray
+     * Finds and returns the point from the provided list that is closest to the head point.
+     *
+     * @param points a list of {@link Point} objects to search through
+     * @return the {@link Point} from the list that is closest to the head, or {@code null} if the list is empty
      */
     public Point findClosestPoint(List<Point> points) {
+        // Variable to store the closest point found so far; initially null
         Point closest = null;
+
+        // Initialize the minimum distance with the largest possible value
         double minDistance = Double.POSITIVE_INFINITY;
+
+        // Iterate through each point in the list
         for (Point point : points) {
+            // Calculate the distance between the current point and the head point
             double distance = head.distance(point);
+
+            // If the current distance is smaller than the current minimum, update both
             if (distance < minDistance) {
                 minDistance = distance;
                 closest = point;
             }
         }
+
+        // Return the closest point found, or null if list was empty
         return closest;
     }
+
 }

@@ -6,7 +6,6 @@ import lighting.AmbientLight;
 
 /**
  * Scene class represents a scene in the 3D space
-
  */
 public class Scene {
     /**
@@ -28,6 +27,7 @@ public class Scene {
 
     /**
      * Constructor for Scene
+     *
      * @param name the name of the scene
      */
     public Scene(String name) {
@@ -36,6 +36,7 @@ public class Scene {
 
     /**
      * Scene getter
+     *
      * @param background the background color of the scene
      * @return the scene
      */
@@ -46,6 +47,7 @@ public class Scene {
 
     /**
      * Scene getter
+     *
      * @param ambientLight the ambient light of the scene
      * @return the scene
      */
@@ -56,10 +58,11 @@ public class Scene {
 
     /**
      * Scene getter
+     *
      * @param geometries the geometries in the scene
      * @return the scene
      */
-    public Scene setGeometries(Geometries geometries){
+    public Scene setGeometries(Geometries geometries) {
         this.geometries = geometries;
         return this;
     }

@@ -1,10 +1,12 @@
 package primitives;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
 /**
  * Unit tests for primitives.Ray class
  */
@@ -32,8 +34,9 @@ class RayTests {
         // TC03: t is zero
         assertEquals(p1, ray.getPoint(0), "Bad getPoint with t=0");
     }
+
     @Test
-    void testFindClosestPoint(){
+    void testFindClosestPoint() {
         // ============ Equivalence Partitions Tests ==============
         // TC01: the point in the middle of the list is the closest
         assertEquals(new Point(2, 2, 3), ray.findClosestPoint(List.of(p3, p2, p4)), "Bad findClosestPoint");

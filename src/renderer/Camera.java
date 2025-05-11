@@ -8,71 +8,74 @@ import java.util.MissingResourceException;
 import static renderer.RayTracerType.SIMPLE;
 
 /**
- * The {@code Camera} class represents a pinhole camera in 3D space.
- * It defines the camera's position and orientation, and provides
- * the ability to construct rays through pixels on a view plane.
+ * The {@code Camera} class represents a pinhole camera in a 3D scene.
+ * It allows configuration of camera position, orientation, view plane,
+ * resolution, and rendering logic through ray casting.
  */
 public class Camera implements Cloneable {
 
-    private Point p0;           // Camera position
-    private Vector vUp;         // "Up" direction vector
-    private Vector vTo;         // "To" (view direction) vector
-    private Vector vRight;      // "Right" direction vector, computed from vTo and vUp
+    private Point p0;           // Camera position in 3D space
+    private Vector vUp;         // "Up" vector, orthogonal to the view direction
+    private Vector vTo;         // View direction vector (points to where the camera is looking)
+    private Vector vRight;      // Right vector, orthogonal to both vTo and vUp
 
     private double width = 0d;      // View plane width
     private double height = 0d;     // View plane height
     private double distance = 0d;   // Distance from camera to view plane
 
-    private ImageWriter imageWriter;
-    private RayTracerBase rayTracer;
-    private int nX = 1;
-    private int nY = 1;
+    private ImageWriter imageWriter;  // Handles pixel writing and saving the image
+    private RayTracerBase rayTracer;  // Logic to trace rays through the scene
+    private int nX = 1;               // Number of pixels in X direction (horizontal resolution)
+    private int nY = 1;               // Number of pixels in Y direction (vertical resolution)
 
-    /**
-     * Private constructor to enforce object creation through the builder.
-     */
+    /** Private constructor to enforce usage of the Builder pattern */
     private Camera() {
     }
 
     /**
-     * Provides a builder instance to construct a {@code Camera} object.
-     *
-     * @return a new {@code Builder} for {@code Camera}
+     * Provides a new Builder instance for constructing a {@code Camera}.
+     * @return a new Builder
      */
     public static Builder getBuilder() {
         return new Builder();
     }
 
     /**
-     * Constructs a ray from the camera through a specific pixel (i,j) on the view plane.
+     * Constructs a ray through pixel (i,j) on the view plane.
      *
-     * @param nX total number of pixels in the X direction
-     * @param nY total number of pixels in the Y direction
-     * @param j  the pixel index in the X direction (column)
-     * @param i  the pixel index in the Y direction (row)
-     * @return a {@code Ray} from the camera to the pixel
+     * @param nX number of pixels in the X direction
+     * @param nY number of pixels in the Y direction
+     * @param j  column index of the pixel
+     * @param i  row index of the pixel
+     * @return ray from the camera position through the center of the pixel
      */
     public Ray constructRay(int nX, int nY, int j, int i) {
         Point pIJ = p0;
 
-        // Calculate the offsets from the center of the view plane
+        // Compute pixel offset in view plane from center to target pixel
         double yI = -(i - (nY - 1) / 2d) * height / nY;
         double xJ = (j - (nX - 1) / 2d) * width / nX;
 
-        // Move in the right and up directions to reach the pixel's center
+        // Shift in X (right) and Y (up) directions to reach pixel center
         if (!Util.isZero(xJ)) pIJ = pIJ.add(vRight.scale(xJ));
         if (!Util.isZero(yI)) pIJ = pIJ.add(vUp.scale(yI));
 
-        // Move forward to the view plane
+        // Shift forward in view direction to reach the view plane
         pIJ = pIJ.add(vTo.scale(distance));
 
-        // Create a ray from the camera location to the pixel
+        // Construct and return the ray from camera to pixel
         return new Ray(p0, pIJ.subtract(p0).normalize());
     }
 
+    /**
+     * Renders the image by casting a ray through each pixel and coloring it.
+     * @return the camera instance (for chaining)
+     */
     public Camera renderImage() {
-        int ny = imageWriter.nX();
-        int nx = imageWriter.nY();
+        int ny = imageWriter.nX(); // get vertical resolution
+        int nx = imageWriter.nY(); // get horizontal resolution
+
+        // Loop over every pixel and cast a ray through it
         for (int i = 0; i < ny; i++) {
             for (int j = 0; j < nx; j++) {
                 castRay(nx, ny, i, j);
@@ -81,55 +84,57 @@ public class Camera implements Cloneable {
         return this;
     }
 
+    /**
+     * Saves the rendered image to a file.
+     * @param name the file name
+     * @return the camera instance (for chaining)
+     */
+    public Camera writeToImage(String name) {
+        this.imageWriter.writeToImage(name);
+        return this;
+    }
+
+    /**
+     * Casts a ray through pixel (i,j), traces its color, and writes it.
+     * @param nx number of pixels in X
+     * @param ny number of pixels in Y
+     * @param i  row index
+     * @param j  column index
+     */
+    private void castRay(int nx, int ny, int i, int j) {
+        Ray ray = constructRay(nx, ny, j, i);            // create ray through pixel
+        Color color = rayTracer.traceRay(ray);           // trace color through scene
+        imageWriter.writePixel(j, i, color);             // write pixel to image
+    }
+
+    /**
+     * Draws a grid over the image by coloring every nth line of pixels.
+     *
+     * @param interval interval between grid lines
+     * @param color    grid line color
+     * @return the camera instance (for chaining)
+     */
     public Camera printGrid(int interval, Color color) {
-        for(int i = 0; i < imageWriter.nX(); i++) {
-            for(int j = 0; j < imageWriter.nY(); j++) {
-                if(i % interval == 0 || j % interval == 0) {
-                    imageWriter.writePixel(j, i, color);
+        for (int i = 0; i < imageWriter.nX(); i++) {
+            for (int j = 0; j < imageWriter.nY(); j++) {
+                if (i % interval == 0 || j % interval == 0) {
+                    imageWriter.writePixel(j, i, color); // write grid pixel
                 }
             }
         }
         return this;
     }
-
-    public Camera writeToImage(String name) {
-        this.imageWriter.writeToImage(name);
-        return this;
-    }
-    private void castRay(int nx, int ny, int i, int j) {
-        Ray ray = constructRay(nx, ny, j, i);
-        Color color = rayTracer.traceRay(ray);
-        imageWriter.writePixel(j, i, color);
-
-    }
-
-
     /**
-     * Builder class for constructing {@code Camera} instances.
+     * Builder class for configuring and constructing a {@code Camera}.
      */
     public static class Builder {
         private final Camera camera = new Camera();
 
-
-        /**
-         * Sets the camera position.
-         *
-         * @param p0 the position of the camera
-         * @return this builder
-         */
         public Builder setLocation(Point p0) {
             camera.p0 = p0;
             return this;
         }
 
-        /**
-         * Sets the view plane size.
-         *
-         * @param width  the width of the view plane
-         * @param height the height of the view plane
-         * @return this builder
-         * @throws IllegalArgumentException if dimensions are non-positive
-         */
         public Builder setVpSize(double width, double height) {
             if (width <= 0 || height <= 0) {
                 throw new IllegalArgumentException("width and height must be positive");
@@ -139,13 +144,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Sets the distance from the camera to the view plane.
-         *
-         * @param distance the distance to the view plane
-         * @return this builder
-         * @throws IllegalArgumentException if the distance is not positive
-         */
         public Builder setVpDistance(double distance) {
             if (distance <= 0) {
                 throw new IllegalArgumentException("distance from camera to view must be positive");
@@ -153,69 +151,6 @@ public class Camera implements Cloneable {
             camera.distance = distance;
             return this;
         }
-
-        public Builder setResolution(double nX, double nY) {
-            return this;
-        }
-
-        /**
-         * Sets the orientation vectors of the camera.
-         *
-         * @param vTo the view direction vector
-         * @param vUp the up direction vector
-         * @return this builder
-         * @throws IllegalArgumentException if the vectors are not orthogonal
-         */
-        public Builder setDirection(Vector vTo, Vector vUp) {
-            if (!Util.isZero(vTo.dotProduct(vUp))) {
-                throw new IllegalArgumentException("vTo and vUp must be orthogonal");
-            }
-            camera.vTo = vTo.normalize();
-            camera.vUp = vUp.normalize();
-            return this;
-        }
-
-        /**
-         * Sets the direction using a point the camera looks at, and an approximate "up" vector.
-         *
-         * @param target   the point to look at
-         * @param approxUp approximate up vector
-         * @return this builder
-         * @throws IllegalArgumentException if target or approxUp is null
-         */
-        public Builder setDirection(Point target, Vector approxUp) {
-            if (target == null || approxUp == null) {
-                throw new IllegalArgumentException("Target point and up vector must not be null");
-            }
-
-            if (camera.p0 == null) {
-                throw new IllegalArgumentException("Camera location (p0) must be set before calling setDirection with a target point");
-            }
-
-            // compute vTo = target - p0
-            Vector vTo = target.subtract(camera.p0).normalize();
-
-            // compute vRight = vTo x approxUp
-            Vector vRight = vTo.crossProduct(approxUp).normalize();
-
-            // compute correct vUp = vRight x vTo
-            Vector vUp = vRight.crossProduct(vTo).normalize();
-
-            // use existing method
-            return setDirection(vTo, vUp);
-        }
-
-        /**
-         * Sets the direction using only a point the camera looks at.
-         * Assumes default up direction as (0, 1, 0).
-         *
-         * @param target the point to look at
-         * @return this builder
-         */
-        public Builder setDirection(Point target) {
-            return setDirection(target, new Vector(0, 1, 0));
-        }
-
 
         public Builder setResolution(int nX, int nY) {
             camera.nX = nX;
@@ -227,48 +162,68 @@ public class Camera implements Cloneable {
             if (type == SIMPLE) {
                 camera.rayTracer = new SimpleRayTracer(scene);
             } else {
-                camera.rayTracer = null;
+                camera.rayTracer = null; // you can add other implementations later
             }
             return this;
         }
 
+        public Builder setDirection(Vector vTo, Vector vUp) {
+            if (!Util.isZero(vTo.dotProduct(vUp))) {
+                throw new IllegalArgumentException("vTo and vUp must be orthogonal");
+            }
+            camera.vTo = vTo.normalize();
+            camera.vUp = vUp.normalize();
+            return this;
+        }
+
+        public Builder setDirection(Point target, Vector approxUp) {
+            if (target == null || approxUp == null) {
+                throw new IllegalArgumentException("Target point and up vector must not be null");
+            }
+            if (camera.p0 == null) {
+                throw new IllegalArgumentException("Camera location (p0) must be set before calling setDirection with a target point");
+            }
+
+            Vector vTo = target.subtract(camera.p0).normalize();              // calculate view direction
+            Vector vRight = vTo.crossProduct(approxUp).normalize();           // compute right direction
+            Vector vUp = vRight.crossProduct(vTo).normalize();                // recalculate up
+
+            return setDirection(vTo, vUp);
+        }
+
+        public Builder setDirection(Point target) {
+            return setDirection(target, new Vector(0, 1, 0)); // default "up" vector
+        }
+
         /**
-         * Builds and returns a {@code Camera} object after validation.
-         *
-         * @return the constructed {@code Camera}
-         * @throws MissingResourceException if any required field is not set
-         * @throws IllegalArgumentException if vectors are not orthogonal or normalized
+         * Validates and constructs a new {@code Camera} instance.
+         * @return constructed camera
+         * @throws MissingResourceException if required parameters are missing
          */
         public Camera build() {
             final String className = "Camera";
             final String description = "values not set: ";
 
-            // Validate required parameters
-            if (camera.p0 == null)
-                throw new MissingResourceException(description, className, "p0");
-            if (camera.vUp == null)
-                throw new MissingResourceException(description, className, "vUp");
-            if (camera.vTo == null)
-                throw new MissingResourceException(description, className, "vTo");
-            if (camera.width == 0d)
-                throw new MissingResourceException(description, className, "width");
-            if (camera.height == 0d)
-                throw new MissingResourceException(description, className, "height");
-            if (camera.distance == 0d)
-                throw new MissingResourceException(description, className, "distance");
-            if (camera.nX <= 0)
-                throw new MissingResourceException(description, className, "nX");
-            if (camera.nY <= 0)
-                throw new MissingResourceException(description, className, "nY");
+            // Validate all required fields
+            if (camera.p0 == null) throw new MissingResourceException(description, className, "p0");
+            if (camera.vUp == null) throw new MissingResourceException(description, className, "vUp");
+            if (camera.vTo == null) throw new MissingResourceException(description, className, "vTo");
+            if (camera.width == 0d) throw new MissingResourceException(description, className, "width");
+            if (camera.height == 0d) throw new MissingResourceException(description, className, "height");
+            if (camera.distance == 0d) throw new MissingResourceException(description, className, "distance");
+            if (camera.nX <= 0) throw new MissingResourceException(description, className, "nX");
+            if (camera.nY <= 0) throw new MissingResourceException(description, className, "nY");
+
+            // Create image writer
             camera.imageWriter = new ImageWriter(camera.nX, camera.nY);
-            // Compute the right vector using cross product
+
+            // Compute the right direction vector
             camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
 
             if (camera.rayTracer == null)
-                setRayTracer(null, SIMPLE);
+                setRayTracer(null, SIMPLE); // use default simple ray tracer
 
-
-            // Ensure all vectors are orthogonal and normalized
+            // Ensure orthogonality and normalization
             if (!Util.isZero(camera.vTo.dotProduct(camera.vRight)) ||
                     !Util.isZero(camera.vTo.dotProduct(camera.vUp)) ||
                     !Util.isZero(camera.vRight.dotProduct(camera.vUp)))
@@ -278,16 +233,10 @@ public class Camera implements Cloneable {
                 throw new IllegalArgumentException("vTo, vUp and vRight must be normalized");
 
             try {
-                // Return a defensive copy
-                return (Camera) camera.clone();
+                return (Camera) camera.clone(); // return deep copy
             } catch (CloneNotSupportedException e) {
-                //throw new RuntimeException(e);
                 return null;
             }
-
         }
-
-
-
     }
 }
