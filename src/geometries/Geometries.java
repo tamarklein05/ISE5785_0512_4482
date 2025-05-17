@@ -11,7 +11,7 @@ import primitives.Ray;
  * The Geometries class represents a collection of geometric objects that can be intersected by a ray.
  * It allows adding multiple geometries and finding intersections with a given ray.
  */
-public class Geometries implements Intersectable {
+public class Geometries extends Intersectable {
 
     /**
      * A list containing all geometric objects in the collection.
@@ -44,16 +44,18 @@ public class Geometries implements Intersectable {
     }
 
     @Override
-    public List<Point> findIntersections(Ray ray) {
-        List<Point> intersections = null;
-        for (Intersectable geometry : geometries) {
-            List<Point> geometryIntersections = geometry.findIntersections(ray);
-            if (geometryIntersections != null) {
-                if (intersections == null)
-                    intersections = new LinkedList<>();
-                intersections.addAll(geometryIntersections);
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+        List<Intersection> result = null;
+        List<Intersection> toAdd = null;
+        for (Intersectable geo : geometries) {
+            toAdd = geo.calculateIntersections(ray);
+            if (toAdd != null) {
+                if (result == null) {
+                    result = new LinkedList<>();
+                }
+                result.addAll(toAdd);
             }
         }
-        return intersections;
+        return result;
     }
 }

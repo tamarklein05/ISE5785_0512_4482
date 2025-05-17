@@ -77,7 +77,7 @@ public final class Ray {
      */
     public Point findClosestPoint(List<Point> points) {
         // Variable to store the closest point found so far; initially null
-        Point closest = null;
+        Point closest = null;;
 
         // Initialize the minimum distance with the largest possible value
         double minDistance = Double.POSITIVE_INFINITY;

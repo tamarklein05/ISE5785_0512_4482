@@ -162,7 +162,7 @@ public class Camera implements Cloneable {
             if (type == SIMPLE) {
                 camera.rayTracer = new SimpleRayTracer(scene);
             } else {
-                camera.rayTracer = null; // you can add other implementations later
+                camera.rayTracer = null;
             }
             return this;
         }
