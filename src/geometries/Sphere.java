@@ -35,7 +35,7 @@ public class Sphere extends RadialGeometry {
     }
 
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
 
         // Get the starting point (origin) of the ray
         Point p0 = ray.getPoint(0);
@@ -44,9 +44,11 @@ public class Sphere extends RadialGeometry {
         Vector dir = ray.getDirection();
 
         // Special case: if the ray starts exactly at the center of the sphere
-        if (center.equals(p0))
+        if (center.equals(p0)) {
             // The intersection point is along the ray direction at a distance of the radius
-            return List.of(p0.add(dir.scale(radius)));
+            Point intersectionPoint = p0.add(dir.scale(radius));
+            return List.of(new Intersection(this, intersectionPoint));
+        }
 
         // Vector from ray origin to sphere center
         Vector u = (center.subtract(p0));
@@ -71,17 +73,13 @@ public class Sphere extends RadialGeometry {
         // Case 1: the ray starts before the sphere and intersects at two points
         if (t1 > 0 && t2 > 0)
             return List.of(
-                    p0.add(dir.scale(t1)), // First intersection point
-                    p0.add(dir.scale(t2)) // Second intersection point
+                    new Intersection(this, p0.add(dir.scale(t1))), // First intersection point
+                    new Intersection(this, p0.add(dir.scale(t2)))  // Second intersection point
             );
-
-        // Case 2: the ray starts inside the sphere and intersects once as it exits
         if (t1 > 0)
-            return List.of(p0.add(dir.scale(t1)));
+            return List.of(new Intersection(this, p0.add(dir.scale(t1))));
         if (t2 > 0)
-            return List.of(p0.add(dir.scale(t2)));
-
-        // No valid intersections in the ray's positive direction
+            return List.of(new Intersection(this, p0.add(dir.scale(t2))));
         return null;
     }
 }

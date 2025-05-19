@@ -1,7 +1,6 @@
 package renderer;
-
+import geometries.Intersectable.Intersection;
 import primitives.Color;
-import primitives.Point;
 import primitives.Ray;
 import scene.Scene;
 
@@ -33,7 +32,7 @@ public class SimpleRayTracer extends RayTracerBase {
     @Override
     public Color traceRay(Ray ray) {
         // Find all intersection points between the ray and the scene's geometries
-        List<Point> intersections = scene.geometries.findIntersections(ray);
+        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
 
         // If there are no intersections, return the background color
         if (intersections == null) {
@@ -41,7 +40,7 @@ public class SimpleRayTracer extends RayTracerBase {
         }
 
         // Find the closest point to the ray origin among all intersections
-        Point closestPoint = ray.findClosestPoint(intersections);
+        Intersection closestPoint = ray.findClosestIntersection(intersections);
 
         // Calculate the color at the closest intersection point
         return calcColor(closestPoint);
@@ -51,11 +50,11 @@ public class SimpleRayTracer extends RayTracerBase {
      * Calculates the color at a given point in the scene.
      * In this simple implementation, only ambient light is considered.
      *
-     * @param point the point at which to calculate the color
+     * @param intersection the point at which to calculate the color
      * @return the color from ambient lighting at that point
      */
-    private Color calcColor(Point point) {
+    private Color calcColor(Intersection intersection) {
         // Return the ambient light intensity as the color (no diffuse/specular calculations)
-        return scene.ambientLight.getIntensity();
+        return intersection.geometry.getEmission().add(scene.ambientLight.getIntensity()); // Ia * ka + Ie
     }
 }

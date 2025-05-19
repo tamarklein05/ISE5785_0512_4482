@@ -1,7 +1,7 @@
 package primitives;
+import geometries.Intersectable.Intersection;
 
 import java.util.List;
-
 /**
  * This class represents a ray in 3D space. A ray is defined by a starting point (head) and a direction vector.
  * The direction vector is normalized to ensure that it has a magnitude of 1.
@@ -75,27 +75,33 @@ public final class Ray {
      * @param points a list of {@link Point} objects to search through
      * @return the {@link Point} from the list that is closest to the head, or {@code null} if the list is empty
      */
-    public Point findClosestPoint(List<Point> points) {
+    public Intersection findClosestIntersection (List<Intersection> intersections) {
         // Variable to store the closest point found so far; initially null
-        Point closest = null;;
+        Intersection closest = null;;
 
         // Initialize the minimum distance with the largest possible value
         double minDistance = Double.POSITIVE_INFINITY;
 
         // Iterate through each point in the list
-        for (Point point : points) {
+        for (Intersection inter : intersections) {
             // Calculate the distance between the current point and the head point
-            double distance = head.distance(point);
+            double distance = head.distance(inter.point);
 
             // If the current distance is smaller than the current minimum, update both
             if (distance < minDistance) {
                 minDistance = distance;
-                closest = point;
+                closest = inter;
             }
         }
 
         // Return the closest point found, or null if list was empty
         return closest;
     }
+    public Point findClosestPoint(List<Point> points) {
+        return points == null ? null
+                : findClosestIntersection(points.stream().map(p -> new Intersection(null, p)).toList()).point;
+    }
 
-}
+    }
+
+

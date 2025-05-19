@@ -97,7 +97,7 @@ public class Polygon extends Geometry {
     }
 
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
 
         // Initialize a list to hold the normals (perpendicular vectors) of the polygon's edges
         List<Vector> edgeNormals = new LinkedList<>();
@@ -151,7 +151,7 @@ public class Polygon extends Geometry {
         Plane basePlane = new Plane(vertices.getFirst(), vertices.get(1), vertices.get(2));
 
         // Find and return the intersection points of the ray with the base plane
-        return basePlane.findIntersections(ray);
+        return basePlane.calculateIntersectionsHelper(ray);
 
     }
 }

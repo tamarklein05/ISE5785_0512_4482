@@ -28,6 +28,10 @@ public abstract class Geometry extends Intersectable {
         this.emission = emission;
         return this;
     }
+
     @Override
-    public abstract List<Point> findIntersections(Ray ray);
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
+        var list = calculateIntersections(ray);
+        return list == null ? null : list.stream().map(intersection -> intersection).toList();
+    }
 }
