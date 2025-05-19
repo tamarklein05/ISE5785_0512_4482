@@ -12,13 +12,18 @@ import scene.Scene;
 
 /**
  * Test rendering a basic image
+ *
  * @author Dan
  */
 class RenderTests {
-    /** Default constructor to satisfy JavaDoc generator */
+    /**
+     * Default constructor to satisfy JavaDoc generator
+     */
     RenderTests() { /* to satisfy JavaDoc generator */ }
 
-    /** Camera builder of the tests */
+    /**
+     * Camera builder of the tests
+     */
     private final Camera.Builder camera = Camera.getBuilder() //
             .setLocation(Point.ZERO).setDirection(new Point(0, 0, -1), Vector.AXIS_Y) //
             .setVpDistance(100) //
@@ -52,6 +57,7 @@ class RenderTests {
     }
 
     // For stage 6 - please disregard in stage 5
+
     /**
      * Produce a scene with basic 3D model - including individual lights of the
      * bodies and render it into a png image with a grid
@@ -79,6 +85,31 @@ class RenderTests {
                 .renderImage() //
                 .printGrid(100, new Color(WHITE)) //
                 .writeToImage("color render test");
+    }
+
+    @Test
+    void renderMultiColorTestWithoutEmission() {
+        Scene scene = new Scene("Multi color without emission").setAmbientLight(new AmbientLight(new Color(WHITE)));
+        scene.geometries //
+                .add(// center
+                        new Sphere(new Point(0, 0, -100), 50).setMaterial(new Material().setkA(new Double3(0.4))),
+                        // up left
+                        new Triangle(new Point(-100, 0, -100), new Point(0, 100, -100), new Point(-100, 100, -100))
+                                .setMaterial(new Material().setkA(new Double3(0, 0.8, 0))),
+                        // down left
+                        new Triangle(new Point(-100, 0, -100), new Point(0, -100, -100), new Point(-100, -100, -100))
+                                .setMaterial(new Material().setkA(new Double3(0.8, 0, 0))),
+                        // down right
+                        new Triangle(new Point(100, 0, -100), new Point(0, -100, -100), new Point(100, -100, -100))
+                                .setMaterial(new Material().setkA(new Double3(0, 0, 0.8))));
+
+        camera //
+                .setRayTracer(scene, RayTracerType.SIMPLE) //
+                .setResolution(1000, 1000) //
+                .build() //
+                .renderImage() //
+                .printGrid(100, new Color(WHITE)) //
+                .writeToImage("color render test without emission");
     }
 
 

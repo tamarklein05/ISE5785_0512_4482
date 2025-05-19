@@ -43,7 +43,7 @@ class RayTests {
 
         // ================= Boundary Values Tests =================
         // TC02: the list is empty
-        assertNull(ray.findClosestPoint(List.of()), "Bad findClosestPoint with empty list");
+        assertNull(ray.findClosestIntersection(List.of()), "Bad findClosestPoint with empty list");
 
         // TC03: the point in the beginning of the list is the closest
         assertEquals(p2, ray.findClosestPoint(List.of(p2, p3, p4)), "Bad findClosestPoint");

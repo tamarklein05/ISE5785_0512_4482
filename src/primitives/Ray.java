@@ -72,7 +72,7 @@ public final class Ray {
     /**
      * Finds and returns the point from the provided list that is closest to the head point.
      *
-     * @param points a list of {@link Point} objects to search through
+     * @param intersections a list of {@link Point} objects to search through
      * @return the {@link Point} from the list that is closest to the head, or {@code null} if the list is empty
      */
     public Intersection findClosestIntersection (List<Intersection> intersections) {

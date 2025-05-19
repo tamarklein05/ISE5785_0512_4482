@@ -1,8 +1,10 @@
 package renderer;
+
 import geometries.Intersectable.Intersection;
 import primitives.Color;
 import primitives.Ray;
 import scene.Scene;
+import primitives.Double3;
 
 import java.util.List;
 
@@ -54,7 +56,16 @@ public class SimpleRayTracer extends RayTracerBase {
      * @return the color from ambient lighting at that point
      */
     private Color calcColor(Intersection intersection) {
-        // Return the ambient light intensity as the color (no diffuse/specular calculations)
-        return intersection.geometry.getEmission().add(scene.ambientLight.getIntensity()); // Ia * ka + Ie
+        // Ambient light intensity
+        Color Ia = scene.ambientLight.getIntensity();
+
+        // Ambient reflection coefficient (kA)
+        Double3 kA = intersection.geometry.getMaterial().kA;
+
+        // Emission color (Ie)
+        Color Ie = intersection.geometry.getEmission();
+
+        // Return Ia * kA + Ie
+        return Ia.scale(kA).add(Ie);
     }
 }
