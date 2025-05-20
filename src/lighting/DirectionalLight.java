@@ -15,7 +15,7 @@ public class DirectionalLight extends Light implements LightSource {
      */
     public DirectionalLight(Color color, Vector direction) {
         super(color);
-        this.direction = direction.normalize();
+        this.direction = direction.normalize().scale(-1);;
     }
 
     @Override
