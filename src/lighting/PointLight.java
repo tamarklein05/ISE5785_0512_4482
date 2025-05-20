@@ -2,18 +2,19 @@ package lighting;
 
 import primitives.Color;
 import primitives.Point;
+import primitives.Util;
+import primitives.Vector;
 
-public class PointLight  extends Light implements LightSource{
-    protected PointLight(Color intensity) {
-        super(intensity);
-    }
-    protected Point position;
+public class PointLight extends Light implements LightSource {
+
+    final protected Point position;
     private double kC = 1d;
     private double kL = 0d;
     private double kQ = 0d;
 
     /**
      * get intensity of the light at a specific point
+     *
      * @param kC attenuation factor
      * @return intensity of the light at a specific point
      */
@@ -24,6 +25,7 @@ public class PointLight  extends Light implements LightSource{
 
     /**
      * get intensity of the light at a specific point
+     *
      * @param kL attenuation factor
      * @return intensity of the light at a specific point
      */
@@ -34,6 +36,7 @@ public class PointLight  extends Light implements LightSource{
 
     /**
      * get intensity of the light at a specific point
+     *
      * @param kQ attenuation factor
      * @return intensity of the light at a specific point
      */
@@ -44,7 +47,8 @@ public class PointLight  extends Light implements LightSource{
 
     /**
      * get intensity of the light at a specific point
-     * @param color color of the light
+     *
+     * @param color    color of the light
      * @param position position of the light source
      */
     public PointLight(Color color, Point position) {
@@ -52,7 +56,18 @@ public class PointLight  extends Light implements LightSource{
         this.position = position;
     }
 
+    @Override
+    public Color getIntensity(Point point) {
+        double d = position.distance(point);
+        double factor = kC + kL * d + kQ * d * d;
+        if (Util.isZero(factor))
+            return intensity.scale(Double.POSITIVE_INFINITY);
 
+        return intensity.scale(1d / factor);
+    }
 
-
+    @Override
+    public Vector getL(Point point) {
+        return point.subtract(position).normalize();
+    }
 }

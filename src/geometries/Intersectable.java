@@ -2,6 +2,9 @@ package geometries;
 
 import primitives.Point;
 import primitives.Ray;
+import primitives.Vector;
+import lighting.LightSource;
+import primitives.Material;
 
 
 import java.util.List;
@@ -29,10 +32,19 @@ public abstract class Intersectable {
     public static class Intersection {
         public final Geometry geometry;
         public final Point point;
+        public final Material material;
+        public Vector rayDirection;                      // direction of the ray that caused the intersection
+        public Vector normal;                            // normal vector at the intersection point
+        public double nv;                                // dot product of ray direction and normal
+        public LightSource light;                        // the light source being considered
+        public Vector lightDirection;                    // direction from light source to the point
+        public double nl;                                // dot product of light direction and normal
+
 
         public Intersection(Geometry geometry, Point point) {
             this.geometry = geometry;
             this.point = point;
+            this.material = geometry != null ? geometry.getMaterial() : null;
         }
 
 

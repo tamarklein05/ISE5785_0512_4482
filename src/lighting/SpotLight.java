@@ -1,20 +1,14 @@
 package lighting;
+
 import primitives.Color;
 import primitives.Vector;
+import primitives.Point;
 
-/**
- * SpotLight class represents a light source with a specific position in the scene
- */
+
 public class SpotLight extends PointLight {
     private final Vector direction;
     private Double narrowBeam = 1d;
 
-
-
-    protected SpotLight(Color intensity, Vector direction) {
-        super(intensity);
-        this.direction = direction;
-    }
     @Override
     public SpotLight setKc(double kC) {
         super.setKc(kC);
@@ -33,14 +27,21 @@ public class SpotLight extends PointLight {
         return this;
     }
 
-    /**
-     * set the narrow beam of the light
-     * @param narrowBeam the narrow beam of the light
-     * @return the light source
-     */
     public SpotLight setNarrowBeam(double narrowBeam) {
         this.narrowBeam = narrowBeam;
         return this;
     }
 
+    public SpotLight(Color color, Point position,  Vector direction) {
+        super(color, position);
+        this.direction = direction.normalize();
+    }
+
+    @Override
+    public Color getIntensity(Point point) {
+        Color oldColor = super.getIntensity(point);
+        if(narrowBeam != 1d)
+            return oldColor.scale(Math.pow(Math.max(0d, direction.dotProduct(getL(point))),narrowBeam));
+        return oldColor.scale(Math.max(0d, direction.dotProduct(getL(point))));
+    }
 }

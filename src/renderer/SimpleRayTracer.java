@@ -1,12 +1,16 @@
 package renderer;
 
 import geometries.Intersectable.Intersection;
+import lighting.LightSource;
 import primitives.Color;
 import primitives.Ray;
+import primitives.Vector;
 import scene.Scene;
 import primitives.Double3;
 
 import java.util.List;
+
+import static primitives.Util.isZero;
 
 /**
  * A simple ray tracer implementation that calculates color at the closest intersection point
@@ -55,17 +59,58 @@ public class SimpleRayTracer extends RayTracerBase {
      * @param intersection the point at which to calculate the color
      * @return the color from ambient lighting at that point
      */
-    private Color calcColor(Intersection intersection) {
-        // Ambient light intensity
-        Color Ia = scene.ambientLight.getIntensity();
+    private Color calcColor(Intersection intersection,Ray ray) {
+        boolean valid = preprocessIntersection(intersection, ray.getDirection());
+        if (!valid) {
+            return Color.BLACK;
+        }
+        return calcColorLocalEffects(intersection);
+    }
+    public boolean preprocessIntersection(Intersection intersection, Vector direction) {
+        intersection.rayDirection = direction;
+        intersection.normal= intersection.geometry.getNormal(intersection.point);
+        intersection.nv = direction.dotProduct(intersection.normal);
+        return !isZero(intersection.nv);
+    }
+    public boolean setLightSource(Intersection intersection, LightSource light) {
+        intersection.light = light;
+        intersection.lightDirection = light.getL(intersection.point);
+        intersection.nl = intersection.lightDirection.dotProduct(intersection.normal);
+        return !(isZero(intersection.nv) && isZero(intersection.nl));
+    }
+    private Color calcColorLocalEffects(Intersection intersection) {
+        Color color = intersection.geometry.getEmission();
+        for (LightSource light : scene.lights) {
 
-        // Ambient reflection coefficient (kA)
-        Double3 kA = intersection.geometry.getMaterial().kA;
+            // אתחול נתוני התאורה בנקודת החיתוך
+            boolean valid = setLightSource(intersection, light);
+            if (!valid)
+                continue;
+        }
+        if (intersection.light == null)
+            return Color.BLACK;
 
-        // Emission color (Ie)
-        Color Ie = intersection.geometry.getEmission();
+        // עוצמת האור בנקודה
+        Color intensity = intersection.light.getIntensity(intersection.point);
 
-        // Return Ia * kA + Ie
-        return Ia.scale(kA).add(Ie);
+        // חישוב רכיבי התאורה המקומית
+        Double3 diffusive = calcDiffusive(intersection);
+        Double3 specular = calcSpecular(intersection);
+        color = color.add(intensity.scale(diffusive.add(specular)));
+
+        return color;
+    }
+    private Double3 calcDiffusive(Intersection intersection) {
+        double nl = Math.max(0, intersection.nl);  // רק ערכים חיוביים
+        return intersection.material.kD.scale(nl);
+    }
+    private Double3 calcSpecular(Intersection intersection) {
+        Vector v = intersection.rayDirection.normalize().scale(-1); // להפוך כיוון – מהנקודה לעין
+        Vector r = intersection.normal.scale(2 * intersection.nl).subtract(intersection.lightDirection); // כיוון השתקפות
+
+        double vr = Math.max(0, v.dotProduct(r.normalize())); // הקוסינוס בין הכיוון לעין לכיוון השתקפות
+        double factor = Math.pow(vr, intersection.material.setShininess();
+
+        return intersection.material.kS.scale(factor);
     }
 }

@@ -1,8 +1,12 @@
 package scene;
 
 import geometries.Geometries;
+import lighting.LightSource;
 import primitives.Color;
 import lighting.AmbientLight;
+
+import java.util.LinkedList;
+import java.util.List;
 
 /**
  * Scene class represents a scene in the 3D space
@@ -20,6 +24,14 @@ public class Scene {
      * ambient light of the scene
      */
     public AmbientLight ambientLight = AmbientLight.NONE;
+
+    public List<LightSource> lights = new LinkedList<>();
+
+    public Scene setLights(List<LightSource> lights) {
+        this.lights = lights;
+        return this;
+    }
+
     /**
      * geometries in the scene
      */

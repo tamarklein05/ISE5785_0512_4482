@@ -5,11 +5,7 @@ import primitives.Point;
 import primitives.Vector;
 
 public class DirectionalLight extends Light implements LightSource {
-    private Vector direction;
-
-    protected DirectionalLight(Color intensity) {
-        super(intensity);
-    }
+    final private Vector direction;
 
     /**
      * get intensity of the light at a specific point
@@ -22,5 +18,13 @@ public class DirectionalLight extends Light implements LightSource {
         this.direction = direction.normalize();
     }
 
+    @Override
+    public Vector getL(Point point) {
+        return direction;
+    }
 
+    @Override
+    public Color getIntensity(Point point) {
+        return intensity;
+    }
 }
