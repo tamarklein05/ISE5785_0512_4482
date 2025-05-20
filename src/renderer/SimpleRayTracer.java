@@ -64,7 +64,7 @@ public class SimpleRayTracer extends RayTracerBase {
         if (!valid) {
             return Color.BLACK;
         }
-        return calcColorLocalEffects(intersection);
+        return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().kA);
     }
     public boolean preprocessIntersection(Intersection intersection, Vector direction) {
         intersection.rayDirection = direction;
