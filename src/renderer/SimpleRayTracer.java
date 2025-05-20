@@ -49,7 +49,7 @@ public class SimpleRayTracer extends RayTracerBase {
         Intersection closestPoint = ray.findClosestIntersection(intersections);
 
         // Calculate the color at the closest intersection point
-        return calcColor(closestPoint);
+        return calcColor(closestPoint,ray);
     }
 
     /**
@@ -109,7 +109,7 @@ public class SimpleRayTracer extends RayTracerBase {
         Vector r = intersection.normal.scale(2 * intersection.nl).subtract(intersection.lightDirection); // כיוון השתקפות
 
         double vr = Math.max(0, v.dotProduct(r.normalize())); // הקוסינוס בין הכיוון לעין לכיוון השתקפות
-        double factor = Math.pow(vr, intersection.material.setShininess();
+        double factor = Math.pow(vr, intersection.material.nShininess);
 
         return intersection.material.kS.scale(factor);
     }
