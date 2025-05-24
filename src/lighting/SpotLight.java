@@ -38,6 +38,11 @@ public class SpotLight extends PointLight {
     }
 
     @Override
+    public Vector getL(Point point) {
+        return direction;
+    }
+
+    @Override
     public Color getIntensity(Point point) {
         Color oldColor = super.getIntensity(point);
         if(narrowBeam != 1d)

@@ -72,8 +72,8 @@ public class Camera implements Cloneable {
      * @return the camera instance (for chaining)
      */
     public Camera renderImage() {
-        int ny = imageWriter.nX(); // get vertical resolution
-        int nx = imageWriter.nY(); // get horizontal resolution
+        int nx = imageWriter.nX(); // get vertical resolution
+        int ny = imageWriter.nY(); // get horizontal resolution
 
         // Loop over every pixel and cast a ray through it
         for (int i = 0; i < ny; i++) {
