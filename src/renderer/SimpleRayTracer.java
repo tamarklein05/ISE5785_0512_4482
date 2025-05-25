@@ -2,11 +2,8 @@ package renderer;
 
 import geometries.Intersectable.Intersection;
 import lighting.LightSource;
-import primitives.Color;
-import primitives.Ray;
-import primitives.Vector;
+import primitives.*;
 import scene.Scene;
-import primitives.Double3;
 
 import java.util.List;
 
@@ -78,8 +75,8 @@ public class SimpleRayTracer extends RayTracerBase {
     public boolean setLightSource(Intersection intersection, LightSource light) {
         intersection.light = light;
         intersection.lightDirection = light.getL(intersection.point);
-        intersection.nl = intersection.lightDirection.dotProduct(intersection.normal);
-        return !isZero(intersection.nl);
+        intersection.nl = Util.alignZero(intersection.normal.dotProduct(intersection.normal));
+        return intersection.nv*intersection.nl>=0;
     }
 
     private Color calcColorLocalEffects(Intersection intersection) {
@@ -101,37 +98,24 @@ public class SimpleRayTracer extends RayTracerBase {
 //
 //        return color;
         Color color = intersection.geometry.getEmission();
+        for (LightSource lightSource : scene.lights)
+            if (setLightSource(intersection, lightSource))
+                color = color.add(lightSource.getIntensity(intersection.point)
+                        .scale(calcDiffusive(intersection).add(calcSpecular(intersection))));
 
-        Color combinedLightColor = Color.BLACK;
-
-        for (LightSource light : scene.lights) {
-            boolean valid = setLightSource(intersection, light);
-            if (!valid)
-                continue;
-
-            Color intensity = light.getIntensity(intersection.point);
-
-            Double3 diffusive = calcDiffusive(intersection);
-            Double3 specular = calcSpecular(intersection);
-
-            combinedLightColor = combinedLightColor.add(intensity.scale(diffusive.add(specular)));
-        }
-
-        return color.add(combinedLightColor);
+        return color;
     }
 
-    private Double3 calcDiffusive(Intersection intersection) {
-        double nl = Math.max(0, intersection.nl);
+    private static Double3 calcDiffusive(Intersection intersection) {
+        double nl = Math.abs(intersection.nl);
         return intersection.material.kD.scale(nl);
     }
 
-    private Double3 calcSpecular(Intersection intersection) {
-        Vector v = intersection.rayDirection.normalize().scale(-1);
-        Vector r = intersection.normal.scale(2 * intersection.nl).subtract(intersection.lightDirection);
+    private static Double3 calcSpecular(Intersection intersection) {
+                Vector reflectedVector =intersection.normal.subtract(intersection.normal.scale(2 * intersection.nl));
+            return intersection.material.kS.scale(Math.pow(Math.max(0, -intersection.lightDirection.dotProduct(reflectedVector)), intersection.material.nShininess));
 
-        double vr = Math.max(0, v.dotProduct(r.normalize()));
-        double factor = Math.pow(vr, intersection.material.nShininess);
+        }
 
-        return intersection.material.kS.scale(factor);
     }
-}
+
