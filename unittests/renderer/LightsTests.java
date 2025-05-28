@@ -165,7 +165,7 @@ class LightsTests {
     void spherePoint() {
         scene1.geometries.add(sphere);
         scene1.lights.add(new PointLight(sphereLightColor, sphereLightPosition) //
-                .setKl(0.001).setKq(0.0002));
+                .setkL(0.001).setkQ(0.0002));
 
         camera1 //
                 .setResolution(500, 500) //
@@ -181,7 +181,7 @@ class LightsTests {
     void sphereSpot() {
         scene1.geometries.add(sphere);
         scene1.lights.add(new SpotLight(sphereLightColor, sphereLightPosition, sphereLightDirection) //
-                .setKl(0.001).setKq(0.0001));
+                .setkL(0.001).setkQ(0.0001));
 
         camera1 //
                 .setResolution(500, 500) //
@@ -211,7 +211,7 @@ class LightsTests {
     void trianglesPoint() {
         scene2.geometries.add(triangle1, triangle2);
         scene2.lights.add(new PointLight(trianglesLightColor, trianglesLightPosition) //
-                .setKl(0.001).setKq(0.0002));
+                .setkL(0.001).setkQ(0.0002));
 
         camera2.setResolution(500, 500) //
                 .build() //
@@ -226,7 +226,7 @@ class LightsTests {
     void trianglesSpot() {
         scene2.geometries.add(triangle1, triangle2);
         scene2.lights.add(new SpotLight(trianglesLightColor, trianglesLightPosition, trianglesLightDirection) //
-                .setKl(0.001).setKq(0.0001));
+                .setkL(0.001).setkQ(0.0001));
 
         camera2.setResolution(500, 500) //
                 .build() //
@@ -242,7 +242,7 @@ class LightsTests {
         scene1.geometries.add(sphere);
         scene1.lights
                 .add(new SpotLight(sphereLightColor, sphereLightPosition, new Vector(1, 1, -0.5)) //
-                        .setKl(0.001).setKq(0.00004).setNarrowBeam(10));
+                        .setkL(0.001).setkQ(0.00004));
 
         camera1.setResolution(500, 500) //
                 .build() //
@@ -257,12 +257,57 @@ class LightsTests {
     void trianglesSpotSharp() {
         scene2.geometries.add(triangle1, triangle2);
         scene2.lights.add(new SpotLight(trianglesLightColor, trianglesLightPosition, trianglesLightDirection) //
-                .setKl(0.001).setKq(0.00004).setNarrowBeam(10));
+                .setkL(0.001).setkQ(0.00004));
 
         camera2.setResolution(500, 500) //
                 .build() //
                 .renderImage() //
                 .writeToImage("lightTrianglesSpotSharp");
+    }
+
+    /**
+     * Test rendering a sphere illuminated by three types of lights: directional, point, and spot.
+     */
+    @Test
+    void sphereMultipleLights() {
+        scene1.geometries.add(sphere);
+        scene1.lights.add( // DirectionalLight
+                new DirectionalLight(new Color(300, 150, 150), new Vector(0, 0, -1)));
+        scene1.lights.add( // PointLight
+                new PointLight(new Color(0, 400, 0), new Point(50, -50, 25))
+                        .setkL(0.001).setkQ(0.0002));
+        scene1.lights.add( // SpotLight
+                new SpotLight(new Color(500, 600, 100), new Point(-50, 50, 25), new Vector(1, -1, -0.5))
+                        .setkL(0.001).setkQ(0.0001));
+
+        camera1.setResolution(500, 500)
+                .build()
+                .renderImage()
+                .writeToImage("sphereThreeLightTypes");
+    }
+
+    /**
+     * Test rendering two triangles illuminated by multiple lights.
+     */
+    @Test
+    void trianglesMultipleLights() {
+        scene2.geometries.add(triangle1, triangle2);
+
+        scene2.lights.add(
+                new DirectionalLight(new Color(150, 300, 150), trianglesLightDirection));
+
+        scene2.lights.add(
+                new PointLight(new Color(150, 300, 150), trianglesLightPosition)
+                        .setkL(0.001).setkQ(0.0002));
+
+        scene2.lights.add(
+                new SpotLight(new Color(150, 150, 300), trianglesLightPosition, trianglesLightDirection)
+                        .setkL(0.001).setkQ(0.0001));
+
+        camera2.setResolution(500, 500)
+                .build()
+                .renderImage()
+                .writeToImage("trianglesMultipleLights");
     }
 
 }

@@ -28,12 +28,15 @@ public class Camera implements Cloneable {
     private int nX = 1;               // Number of pixels in X direction (horizontal resolution)
     private int nY = 1;               // Number of pixels in Y direction (vertical resolution)
 
-    /** Private constructor to enforce usage of the Builder pattern */
+    /**
+     * Private constructor to enforce usage of the Builder pattern
+     */
     private Camera() {
     }
 
     /**
      * Provides a new Builder instance for constructing a {@code Camera}.
+     *
      * @return a new Builder
      */
     public static Builder getBuilder() {
@@ -69,6 +72,7 @@ public class Camera implements Cloneable {
 
     /**
      * Renders the image by casting a ray through each pixel and coloring it.
+     *
      * @return the camera instance (for chaining)
      */
     public Camera renderImage() {
@@ -86,6 +90,7 @@ public class Camera implements Cloneable {
 
     /**
      * Saves the rendered image to a file.
+     *
      * @param name the file name
      * @return the camera instance (for chaining)
      */
@@ -96,6 +101,7 @@ public class Camera implements Cloneable {
 
     /**
      * Casts a ray through pixel (i,j), traces its color, and writes it.
+     *
      * @param nx number of pixels in X
      * @param ny number of pixels in Y
      * @param i  row index
@@ -124,6 +130,7 @@ public class Camera implements Cloneable {
         }
         return this;
     }
+
     /**
      * Builder class for configuring and constructing a {@code Camera}.
      */
@@ -197,6 +204,7 @@ public class Camera implements Cloneable {
 
         /**
          * Validates and constructs a new {@code Camera} instance.
+         *
          * @return constructed camera
          * @throws MissingResourceException if required parameters are missing
          */

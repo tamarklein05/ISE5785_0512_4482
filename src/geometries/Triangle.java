@@ -6,6 +6,8 @@ import primitives.Vector;
 
 import java.util.List;
 
+import static primitives.Util.isZero;
+
 /**
  * The Triangle class represents a triangle in 3D space.
  * It is a specific type of Polygon with three vertices.
@@ -26,54 +28,47 @@ public class Triangle extends Polygon {
     @Override
     public List<Intersection> calculateIntersectionsHelper(Ray ray) {
 
-            // Find the intersection points between the ray and the plane of the triangle
-            List<Point> points = plane.findIntersections(ray);
-
-            // If there are no intersection points, the ray does not intersect the triangle
-            if (points == null) {
-                return null;
-            }
-
-            // Get the first (and only) intersection point with the plane
-            Point p = points.getFirst();
-
-            // If the intersection point is exactly one of the triangle's vertices, we consider no intersection
-            if (p.equals(vertices.get(0)) || p.equals(vertices.get(1)) || p.equals(vertices.get(2)))
-                return null;
-
-            // Calculate vectors from vertex 0 to the other two vertices
-            Vector v0 = vertices.get(1).subtract(vertices.get(0));
-            Vector v1 = vertices.get(2).subtract(vertices.get(0));
-
-            // Calculate vector from vertex 0 to the intersection point
-            Vector v2 = p.subtract(vertices.get(0));
-
-            // Compute dot products needed for barycentric coordinates
-            double dot00 = v0.dotProduct(v0);
-            double dot01 = v0.dotProduct(v1);
-            double dot02 = v0.dotProduct(v2);
-            double dot11 = v1.dotProduct(v1);
-            double dot12 = v1.dotProduct(v2);
-
-            // Calculate the inverse of the determinant of the system (for efficiency)
-            double inverse = 1 / (dot00 * dot11 - dot01 * dot01);
-
-            // Solve for barycentric coordinates u and v
-            double u = (dot11 * dot02 - dot01 * dot12) * inverse;
-            double v = (dot00 * dot12 - dot01 * dot02) * inverse;
-
-            // Compute w as 1 - u - v
-            double w = 1.0 - u - v;
-
-            // Check if the point lies strictly inside the triangle
-            // (All barycentric coordinates must be positive, and their sum must be 1 or less due to numerical errors)
-            if (u > 0 && v > 0 && w > 0 && u + v + w <= 1) {
-                return List.of(new Intersection(this, p));
-            }
-
-            // Otherwise, the intersection point is outside the triangle
+        // Check if the ray starts at one of the triangle's vertices
+        Point rayP0 = ray.getHead();
+        if (rayP0.equals(this.vertices.get(0)) || rayP0.equals(this.vertices.get(1))
+                || rayP0.equals(this.vertices.get(2))) {
             return null;
         }
+
+        // Calculate the normals of the triangle's three edges
+        Vector v1 = this.vertices.get(0).subtract(rayP0);
+        Vector v2 = this.vertices.get(1).subtract(rayP0);
+        Vector v3 = this.vertices.get(2).subtract(rayP0);
+        Vector n1, n2, n3;
+        try {
+            n1 = v1.crossProduct(v2).normalize();
+            n2 = v2.crossProduct(v3).normalize();
+            n3 = v3.crossProduct(v1).normalize();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+
+        // Check if the ray is parallel to any of the triangle's edges
+        Vector rayDir = ray.getDirection();
+        double vn1 = rayDir.dotProduct(n1);
+        double vn2 = rayDir.dotProduct(n2);
+        double vn3 = rayDir.dotProduct(n3);
+        if (isZero(vn1) || isZero(vn2) || isZero(vn3)) {
+            return null;
+        }
+
+        // Check if the ray intersects the triangle
+        if ((vn1 > 0 && vn2 > 0 && vn3 > 0) || (vn1 < 0 && vn2 < 0 && vn3 < 0)) {
+            List<Point> points = plane.findIntersections(ray);
+            return points == null ? null : List.of(new Intersection(this, points.getFirst()));
+        }
+        return null;
     }
+
+    @Override
+    public Vector getNormal(Point point) {
+        return super.getNormal(point);
+    }
+}
 
 

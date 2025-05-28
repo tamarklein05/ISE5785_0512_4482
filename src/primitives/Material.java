@@ -5,7 +5,7 @@ public class Material {
     public Double3 kA = Double3.ONE;
     public Double3 kD = Double3.ZERO;
     public Double3 kS = Double3.ZERO;
-    public int nShininess = 0;
+    public int nSH = 0;
 
     public Material setkA(Double3 kA) {
         this.kA = kA;
@@ -38,7 +38,7 @@ public class Material {
     }
 
     public Material setShininess(int nShininess) {
-        this.nShininess = nShininess;
+        this.nSH = nShininess;
         return this;
     }
 }

@@ -2,10 +2,11 @@ package geometries;
 
 import primitives.Point;
 import primitives.Ray;
-import primitives.Util;
 import primitives.Vector;
 
 import java.util.List;
+
+import static primitives.Util.*;
 
 /**
  * The Plane class represents a plane in 3D space.
@@ -56,16 +57,24 @@ public class Plane extends Geometry {
 
     @Override
     protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
-        Vector direction = ray.getDirection();
-        Point p0 = ray.getPoint(0);
-        // if the ray is parallel to the plane or the ray starts on the plane at the point q
-        if (Util.isZero(direction.dotProduct(normal)) || q.equals(p0))
+        // Calculate the dot product of the plane's normal vector with the ray's direction vector
+        double nv = normal.dotProduct(ray.getDirection());
+        if (isZero(nv)) { // if the dot product is zero, the ray is parallel to the plane and doesn't
+            // intersect
             return null;
+        }
+        try {
+            // Calculate the parameter t at which the ray intersects the plane
+            Vector pSubtractP0 = q.subtract(ray.getHead());
+            double t = alignZero((normal.dotProduct(pSubtractP0)) / nv);
+            if (t <= 0) { // if t is negative or zero, the intersection point is behind the ray's origin
+                return null;
+            }
+            // Return a list containing the intersection point
+            return List.of(new Intersection(this, ray.getPoint(t)));
+        } catch (Exception ex) { // if an exception occurs during the calculation, return null
+            return null;
+        }
 
-        // calculate the intersection point
-        double t = normal.dotProduct(q.subtract(p0)) / normal.dotProduct(direction);
-
-        return Util.alignZero(t) <= 0 ? null : List.of(new Intersection(this, ray.getPoint(t)));
     }
-
 }

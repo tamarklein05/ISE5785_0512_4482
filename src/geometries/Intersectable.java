@@ -15,49 +15,103 @@ import java.util.List;
  */
 public abstract class Intersectable {
 
+    /**
+     * Finds the intersections of a ray with the geometry.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of intersection points, or null if there are no intersections
+     */
     public final List<Point> findIntersections(Ray ray) {
         var list = calculateIntersections(ray);
         return list == null ? null : list.stream().map(intersection -> intersection.point).toList();
     }
 
-    protected List<Intersection> calculateIntersectionsHelper(Ray ray){
-        return null;
-    }
+    /**
+     * Calculates the intersections of a ray with the geometry.
+     * This method should be implemented by subclasses to provide specific intersection logic.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of Intersection objects, or null if there are no intersections
+     */
+    protected abstract List<Intersection> calculateIntersectionsHelper(Ray ray);
 
+    /**
+     * Calculates the intersections of a ray with the geometry.
+     * This method is a wrapper around the protected method to provide a public interface.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of Intersection objects, or null if there are no intersections
+     */
     public final List<Intersection> calculateIntersections(Ray ray) {
         return calculateIntersectionsHelper(ray);
     }
 
-
+    /**
+     * Represents an intersection between a ray and a geometry.
+     * Contains information about the geometry, intersection point, material, and related vectors.
+     */
     public static class Intersection {
+
+        /**
+         * The geometry of the intersection
+         */
         public final Geometry geometry;
+        /**
+         * The point of intersection
+         */
         public final Point point;
+        /**
+         * The material of the intersection
+         */
         public final Material material;
-        public Vector rayDirection;                      // direction of the ray that caused the intersection
-        public Vector normal;                            // normal vector at the intersection point
-        public double nv;                                // dot product of ray direction and normal
-        public LightSource light;                        // the light source being considered
-        public Vector lightDirection;                    // direction from light source to the point
-        public double nl;                                // dot product of light direction and normal
+        /**
+         * Vector of the ray direction for which we got the intersection point
+         */
+        public Vector v;
+        /**
+         * The normal vector in front of the body at the intersection point
+         */
+        public Vector normal;
+        /**
+         * The scalar product of the ray direction and normal vectors above
+         */
+        public double vNormal;
+        /**
+         * The light source (of type LightSource)
+         */
+        public LightSource light;
+        /**
+         * Direction vector from the light source to the intersection point
+         */
+        public Vector l;
+        /**
+         * The scalar product of the direction vectors from the light source and the normal above
+         */
+        public double lNormal;
 
-
+        /**
+         * Constructor for the Intersection class.
+         */
         public Intersection(Geometry geometry, Point point) {
             this.geometry = geometry;
             this.point = point;
             this.material = geometry != null ? geometry.getMaterial() : null;
-        }
 
+        }
 
         @Override
         public boolean equals(Object obj) {
-            if (this == obj) return true;
-            return (obj instanceof Intersection other)
-                    && this.geometry == other.geometry && this.point.equals(other.point);
+            if (obj == null)
+                return false;
+
+            return obj instanceof Intersection other && other.geometry == this.geometry && this.point.equals(other.point);
         }
 
         @Override
         public String toString() {
-            return "" + geometry + point;
+            return "geometry=" + geometry +
+                    ", point=" + point;
         }
     }
 }
+

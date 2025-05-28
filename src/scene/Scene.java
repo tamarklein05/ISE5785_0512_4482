@@ -27,11 +27,6 @@ public class Scene {
 
     public List<LightSource> lights = new LinkedList<>();
 
-    public Scene setLights(List<LightSource> lights) {
-        this.lights = lights;
-        return this;
-    }
-
     /**
      * geometries in the scene
      */
