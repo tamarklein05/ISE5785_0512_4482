@@ -25,4 +25,7 @@ public interface LightSource {
      * @return a normalized vector pointing from the light source to the point
      */
     Vector getL(Point p);
+
+    double getDistance(Point point);
+
 }

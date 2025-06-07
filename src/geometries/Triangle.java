@@ -59,8 +59,8 @@ public class Triangle extends Polygon {
 
         // Check if the ray intersects the triangle
         if ((vn1 > 0 && vn2 > 0 && vn3 > 0) || (vn1 < 0 && vn2 < 0 && vn3 < 0)) {
-            List<Point> points = plane.findIntersections(ray);
-            return points == null ? null : List.of(new Intersection(this, points.getFirst()));
+            List<Intersection> points = plane.findIntersections(ray);
+            return points == null ? null : List.of(new Intersection(this, points.getFirst().point));
         }
         return null;
     }

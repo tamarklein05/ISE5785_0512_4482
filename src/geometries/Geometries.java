@@ -44,11 +44,11 @@ public class Geometries extends Intersectable {
     }
 
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
         List<Intersection> result = null;
         List<Intersection> toAdd = null;
         for (Intersectable geo : geometries) {
-            toAdd = geo.calculateIntersections(ray);
+            toAdd = geo.calculateIntersections(ray, maxDistance);
             if (toAdd != null) {
                 if (result == null) {
                     result = new LinkedList<>();
