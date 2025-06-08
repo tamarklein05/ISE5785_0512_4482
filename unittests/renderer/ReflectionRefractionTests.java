@@ -110,10 +110,11 @@ class ReflectionRefractionTests {
                 .writeToImage("refractionShadow");
     }
     @Test
-    void complexTransparentReflectiveScene_noZeroVector() {
+    void complexTransparentReflectiveScene_withTransparentBigSphere() {
+        // Set ambient light for general soft illumination
         scene.setAmbientLight(new AmbientLight(new Color(30, 30, 30)));
 
-        // רצפה - שחורה עם השתקפות
+        // Floor with slight reflection
         scene.geometries.add(
                 new Triangle(new Point(-300, -300, -300), new Point(300, -300, -300), new Point(300, 300, -300))
                         .setEmission(new Color(20, 20, 20))
@@ -123,7 +124,7 @@ class ReflectionRefractionTests {
                         .setMaterial(new Material().setKd(0.6).setKs(0.4).setShininess(100).setkR(0.3))
         );
 
-        // קיר אחורי זוהר קלות
+        // Back wall with low emission for subtle background tone
         scene.geometries.add(
                 new Triangle(new Point(-300, -300, -600), new Point(300, -300, -600), new Point(300, 300, -600))
                         .setEmission(new Color(20, 10, 30))
@@ -133,21 +134,23 @@ class ReflectionRefractionTests {
                         .setMaterial(new Material().setKd(0.3).setKs(0.2).setShininess(50))
         );
 
-        // כדור זכוכית שקוף עם השתקפות
+        // 🔵 Large transparent sphere (like thick glass)
         scene.geometries.add(
                 new Sphere(new Point(-50, 0, -200), 50)
                         .setEmission(new Color(10, 20, 80))
-                        .setMaterial(new Material().setKd(0.2).setKs(0.8).setShininess(300).setkT(0.9).setkR(0.2))
+                        .setMaterial(new Material()
+                                .setKd(0.2).setKs(0.8).setShininess(300)
+                                .setkT(0.95).setkR(0.1)) // Almost fully transparent + slight reflection
         );
 
-        // כדור אטום עם ברק חזק
+        // 🔴 Small opaque sphere behind
         scene.geometries.add(
                 new Sphere(new Point(70, -30, -150), 30)
                         .setEmission(new Color(80, 10, 10))
                         .setMaterial(new Material().setKd(0.4).setKs(0.6).setShininess(150))
         );
 
-        // משטח זכוכית דק מעל – שקוף כמעט לגמרי
+        // Transparent glass-like surface above
         scene.geometries.add(
                 new Triangle(new Point(-100, 100, -100), new Point(100, 100, -100), new Point(100, -100, -100))
                         .setEmission(Color.BLACK)
@@ -157,22 +160,22 @@ class ReflectionRefractionTests {
                         .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95))
         );
 
-        // מקור אור – ספוט אור חמים מעל
+        // Warm spot light from above
         scene.lights.add(
                 new SpotLight(new Color(1000, 700, 500), new Point(0, 100, 200), new Vector(0, -1, -2))
                         .setkL(0.0001).setkQ(0.00001)
         );
 
-        // ✅ מצלמה תקינה: direction ≠ Vector.ZERO
+        // Camera configuration
         cameraBuilder
-                .setLocation(new Point(0, 0, 1000))  // מיקום המצלמה
-                .setDirection(new Point(0, 0, -100), new Vector(0, 1, 0)) // מבט לכיוון Z- מלמעלה
+                .setLocation(new Point(0, 0, 1000))
+                .setDirection(new Point(0, 0, -100), new Vector(0, 1, 0)) // Looking slightly downward
                 .setVpDistance(1000)
                 .setVpSize(300, 300)
                 .setResolution(800, 800)
                 .build()
                 .renderImage()
-                .writeToImage("complexScene_noZeroVector");
+                .writeToImage("complexScene_withTransparentSphere");
     }
 
 }
