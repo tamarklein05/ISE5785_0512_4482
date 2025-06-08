@@ -19,7 +19,9 @@ import java.util.List;
 public class SimpleRayTracer extends RayTracerBase {
 
     private static final double DELTA = 0.1;
-
+    private static final int MAX_CALC_COLOR_LEVEL = 10;
+    private static final double MIN_CALC_COLOR_K = 0.001;
+    private static final Double3 INITIAL_K = Double3.ONE;
     /**
      * Constructs a RayTracerBasic object with the given scene
      *
@@ -31,12 +33,128 @@ public class SimpleRayTracer extends RayTracerBase {
 
     @Override
     public Color traceRay(Ray ray) {
-        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
-        if (intersections == null) {
+        Intersection closestPoint = findClosestIntersection(ray);
+        if (closestPoint == null) {
             return scene.background;
         }
-        Intersection closestPoint = ray.findClosestIntersection(intersections);
         return calcColor(closestPoint, ray);
+    }
+
+
+    private Ray constructReflectionRay(Intersection intersection) {
+        Vector v = intersection.v.normalize();             // Incoming ray direction
+        Vector n = intersection.normal.normalize();        // Surface normal at intersection
+
+        // Flip normal if needed to oppose the incoming direction
+        if (v.dotProduct(n) > 0) {
+            n = n.scale(-1);
+        }
+
+        // Compute reflection direction: R = V - 2*(V·N)*N
+        Vector r = v.subtract(n.scale(2 * v.dotProduct(n))).normalize();
+
+        // Offset origin to prevent self-intersection
+        Point origin = intersection.point.add(n.scale(DELTA));
+
+        return new Ray(origin, r);
+    }
+    private Ray constructRefractionRay(Intersection intersection) {
+        Vector v = intersection.v.normalize();             // Ray direction (through the surface)
+        Vector n = intersection.normal.normalize();        // Surface normal at intersection
+
+        // Flip normal if needed to oppose the ray direction
+        if (v.dotProduct(n) > 0) {
+            n = n.scale(-1);
+        }
+
+        // Offset origin in the *opposite* normal direction
+        Point origin = intersection.point.add(n.scale(-DELTA));
+
+        return new Ray(origin, v); // Continue in same direction (no Snell's law yet)
+    }
+    /**
+     * Calculate the global effect (reflection/refraction) of a ray.
+     *
+     * @param ray The secondary ray (reflected or refracted)
+     * @param level The recursion depth
+     * @param k The accumulated attenuation factor
+     * @param kx The attenuation coefficient for this effect (reflection/refraction)
+     * @return The color contribution of the global effect
+     */
+    private Color calcGlobalEffect(Ray ray, int level, Double3 k, Double3 kx) {
+        // Multiply attenuation coefficients
+        Double3 kkx = k.product(kx);
+
+        // Termination condition: if the contribution is too low, stop
+        if (kkx.lowerThan(MIN_CALC_COLOR_K)) {
+            return Color.BLACK;
+        }
+
+        // Find the closest intersection along the ray using the shared method
+        Intersection closestIntersection = findClosestIntersection(ray);
+        if (closestIntersection == null) {
+            return Color.BLACK; // No intersection, no contribution
+        }
+
+        // Compute the color at the intersection point recursively
+        return calcColor(closestIntersection, level - 1, kkx).scale(kx);
+    }
+
+    /**
+     * Calculates the combined global effects of reflection and transparency
+     * by tracing secondary rays and summing their color contributions.
+     *
+     * @param intersection the intersection point
+     * @param level        current recursion depth
+     * @param k            current attenuation coefficient (accumulated)
+     * @return the combined color from reflection and transparency effects
+     */
+    private Color calcGlobalEffects(Intersection intersection, int level, Double3 k) {
+        if (level == 0 || k.lowerThan(MIN_CALC_COLOR_K)) {
+            return Color.BLACK;
+        }
+
+        Material material = intersection.geometry.getMaterial();
+
+        // Construct reflection and refraction rays
+        Ray reflectedRay = constructReflectionRay(intersection);
+        Ray refractedRay = constructRefractionRay(intersection);
+
+        // Calculate reflection effect
+        Color reflectedColor = calcGlobalEffect(reflectedRay, level, k, material.kR);
+
+        // Calculate transparency (refraction) effect
+        Color refractedColor = calcGlobalEffect(refractedRay, level, k, material.kT);
+
+        // Return combined color
+        return reflectedColor.add(refractedColor);
+    }
+    /**
+     * Finds the closest intersection point of a ray with the scene geometries.
+     *
+     * @param ray the ray to test intersections with
+     * @return the closest intersection, or null if no intersections found
+     */
+    private Intersection findClosestIntersection(Ray ray) {
+        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
+        if (intersections == null || intersections.isEmpty()) {
+            return null; // No intersections found
+        }
+
+        Intersection closest = null;
+        double minDistance = Double.POSITIVE_INFINITY;
+
+        Point rayOrigin = ray.getHead();
+
+        for (Intersection intersection : intersections) {
+            double distance = intersection.point.distance(rayOrigin);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closest = intersection;
+            }
+        }
+
+        return closest;
     }
 
 
@@ -56,9 +174,21 @@ public class SimpleRayTracer extends RayTracerBase {
         }
         // Return local lighting effects only (without emission or ambient)
         return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().kA)
-                .add(calcLocalEffects(intersection));
+                .add(calcColor(intersection,MAX_CALC_COLOR_LEVEL,INITIAL_K));
     }
-
+    private Color calcColor(Intersection intersection, int level, Double3 k)
+    {
+        Color color = intersection.geometry.getEmission();
+        for (LightSource lightSource : scene.lights) {
+            if (setLightSource(intersection, lightSource)) {
+                if (!setLightSource(intersection, lightSource) || !unshaded(intersection))
+                    continue;
+                Color iL = lightSource.getIntensity(intersection.point);
+                color = color.add(iL.scale(calcDiffusive(intersection).add(calcSpecular(intersection))));
+            }
+        }
+        return color;
+    }
     /**
      * Preprocesses the intersection by calculating the normal vector and the
      * scalar product of the ray direction and normal vectors.
@@ -140,41 +270,35 @@ public class SimpleRayTracer extends RayTracerBase {
      * @return true if the intersection point is not in shadow (fully lit), false if blocked
      */
     private boolean unshaded(Intersection intersection) {
-        // Compute the direction of the light ray (from point to light source)
+        // Compute the direction from the point to the light source (opposite of light direction)
         Vector lightDirection = intersection.l.scale(-1);
 
-        // Shift the intersection point slightly along the normal to avoid self-shadowing
-        // (use DELTA to prevent intersection with the same geometry due to floating-point errors)
+        // Shift the point slightly along the normal to avoid self-shadowing
         Vector delta = intersection.normal.scale(intersection.lNormal < 0 ? DELTA : -DELTA);
         Point point = intersection.point.add(delta);
 
-        // Create a shadow ray from the shifted point in the light direction
+        // Create a shadow ray from the shifted point in the direction of the light
         Ray lightRay = new Ray(point, lightDirection);
 
-        // Find all intersections of the shadow ray with the scene geometries
-        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay);
+        // Find the closest intersection along the shadow ray
+        Intersection shadowIntersection = findClosestIntersection(lightRay);
 
-        // If there are no intersections along the shadow ray, the point is fully lit
-        if (intersections == null) {
+        // If there is no intersection, the point is fully lit
+        if (shadowIntersection == null) {
             return true;
         }
 
-        // Calculate the distance from the intersection point to the light source
+        // Compute distance from the point to the light source
         double lightDistance = intersection.light.getDistance(point);
 
-        // Check if any intersection is closer to the point than the light source itself
-        for (Intersection shadowIntersection : intersections) {
-            double shadowDistance = shadowIntersection.point.distance(point);
+        // Compute distance from the point to the blocking geometry
+        double shadowDistance = shadowIntersection.point.distance(point);
 
-            // If an object blocks the light before it reaches the point, it is in shadow
-            if (shadowDistance < lightDistance) {
-                return false;
-            }
-        }
-
-        // No blocking objects found; the point is unshaded
-        return true;
+        // If the object is farther than the light or transparent enough, it does not cast a shadow
+        return shadowDistance >= lightDistance ||
+                !shadowIntersection.geometry.getMaterial().kT.lowerThan(MIN_CALC_COLOR_K);
     }
+
 
 
 }
