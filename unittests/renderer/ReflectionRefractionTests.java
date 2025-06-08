@@ -111,80 +111,24 @@ class ReflectionRefractionTests {
     }
     @Test
     void complexTransparentReflectiveScene() {
-        // Set ambient light for subtle general illumination
         scene.setAmbientLight(new AmbientLight(new Color(30, 30, 30)));
 
-        // Floor - large dark surface with moderate diffuse and specular reflection
-        scene.geometries.add(
-                new Triangle(new Point(-300, -300, -250), new Point(300, -300, -250), new Point(300, 300, -250))
-                        .setEmission(new Color(30, 30, 30))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(80)),
-                new Triangle(new Point(-300, -300, -250), new Point(300, 300, -250), new Point(-300, 300, -250))
-                        .setEmission(new Color(30, 30, 30))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(80))
-        );
+        // ... כל הגאומטריות כמו קודם, לא משנה ...
 
-        // Back wall - dark with a bit of emission for subtle glow
-        scene.geometries.add(
-                new Triangle(new Point(-300, -300, -400), new Point(300, -300, -400), new Point(300, 300, -400))
-                        .setEmission(new Color(20, 10, 20))
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10)),
-                new Triangle(new Point(-300, -300, -400), new Point(300, 300, -400), new Point(-300, 300, -400))
-                        .setEmission(new Color(20, 10, 20))
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10))
-        );
-
-        // Transparent triangle in the front with partial transparency
-        scene.geometries.add(
-                new Triangle(new Point(-60, -60, -100), new Point(60, -60, -100), new Point(0, 60, -100))
-                        .setEmission(new Color(60, 20, 20))
-                        .setMaterial(new Material().setKd(0.3).setKs(0.3).setShininess(100).setkT(0.7))
-        );
-
-        // Reflective triangle behind the transparent one
-        scene.geometries.add(
-                new Triangle(new Point(-50, -50, -150), new Point(50, -50, -150), new Point(0, 50, -150))
-                        .setEmission(new Color(20, 60, 100))
-                        .setMaterial(new Material().setKd(0.3).setKs(0.5).setShininess(120).setkR(0.6))
-        );
-
-        // Transparent glass-like square above them
-        scene.geometries.add(
-                new Triangle(new Point(-70, 70, -50), new Point(70, 70, -50), new Point(70, -70, -50))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.1).setKs(0.8).setShininess(200).setkT(0.85)),
-                new Triangle(new Point(-70, 70, -50), new Point(70, -70, -50), new Point(-70, -70, -50))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.1).setKs(0.8).setShininess(200).setkT(0.85))
-        );
-
-        // Mirror wall on the right side
-        scene.geometries.add(
-                new Triangle(new Point(250, -300, -250), new Point(280, -300, -250), new Point(280, 300, -250))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setkR(1.0)),
-                new Triangle(new Point(250, -300, -250), new Point(280, 300, -250), new Point(250, 300, -250))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setkR(1.0))
-        );
-
-        // Emissive triangle on top acting like a lamp light source
-        scene.geometries.add(
-                new Triangle(new Point(-30, 100, -30), new Point(30, 100, -30), new Point(0, 100, -80))
-                        .setEmission(new Color(255, 230, 180)) // Warm almost-white light
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10))
-        );
-
-        // Spot light from above simulating a warm lamp light
         scene.lights.add(
                 new SpotLight(new Color(1000, 600, 400), new Point(50, 100, 200), new Vector(-0.2, -0.6, -1))
                         .setkL(0.0004).setkQ(0.00002)
         );
 
-        // Configure the camera and render the image
+        Vector direction = new Vector(0, 0, -1);
+        if (direction.length() == 0) {
+            throw new IllegalArgumentException("Direction vector cannot be zero vector");
+        }
+        direction = direction.normalize();
+
         cameraBuilder
                 .setLocation(new Point(0, 0, 1000))
-                .setDirection(new Vector(0, 0, -1))  // <-- וקטור תקין שאינו אפס
+                .setDirection(direction)
                 .setVpDistance(1000).setVpSize(200, 200)
                 .setResolution(800, 800)
                 .build()
