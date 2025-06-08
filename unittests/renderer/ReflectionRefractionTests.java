@@ -134,10 +134,10 @@ class ReflectionRefractionTests {
                         .setMaterial(new Material().setKd(0.3).setKs(0.2).setShininess(50))
         );
 
-        // 🔵 Large transparent sphere (like thick glass)
+        // 🔵 Large transparent blue sphere (like thick glass)
         scene.geometries.add(
                 new Sphere(new Point(-50, 0, -200), 50)
-                        .setEmission(new Color(10, 20, 80))
+                        .setEmission(new Color(0, 0, 255))
                         .setMaterial(new Material()
                                 .setKd(0.2).setKs(0.8).setShininess(300)
                                 .setkT(0.95).setkR(0.1)) // Almost fully transparent + slight reflection
