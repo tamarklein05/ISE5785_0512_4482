@@ -110,8 +110,8 @@ class ReflectionRefractionTests {
                 .writeToImage("refractionShadow");
     }
     @Test
-    void complexGlassyBlueSphereScene() {
-        scene.setAmbientLight(new AmbientLight(new Color(20, 20, 20))); // soft ambient light
+    void stableBlueGlassSphereScene() {
+        scene.setAmbientLight(new AmbientLight(new Color(20, 20, 20)));
 
         scene.geometries.add(
                 // Floor
@@ -122,17 +122,9 @@ class ReflectionRefractionTests {
                         .setEmission(new Color(40, 40, 40))
                         .setMaterial(new Material().setKd(0.5).setKs(0.4).setShininess(100)),
 
-                // Back wall
-                new Triangle(new Point(-300, -300, -400), new Point(300, -300, -400), new Point(300, 300, -400))
-                        .setEmission(new Color(10, 10, 30))
-                        .setMaterial(new Material().setKd(0.2).setKs(0.2).setShininess(30)),
-                new Triangle(new Point(-300, -300, -400), new Point(300, 300, -400), new Point(-300, 300, -400))
-                        .setEmission(new Color(10, 10, 30))
-                        .setMaterial(new Material().setKd(0.2).setKs(0.2).setShininess(30)),
-
-                // Transparent blue glass-like sphere
-                new Sphere(new Point(-50, 0, -200), 50)
-                        .setEmission(new Color(20, 30, 120)) // light blue glow
+                // Transparent blue sphere (glass-like)
+                new Sphere(new Point(0, 0, -150), 60)
+                        .setEmission(new Color(20, 40, 130))
                         .setMaterial(new Material()
                                 .setKd(0.2)
                                 .setKs(0.8)
@@ -140,47 +132,36 @@ class ReflectionRefractionTests {
                                 .setkT(0.85)
                                 .setkR(0.15)),
 
-                // Reflective triangle behind sphere
+                // Mirror triangle behind the sphere
                 new Triangle(new Point(-80, -80, -280), new Point(80, -80, -280), new Point(0, 80, -280))
-                        .setEmission(new Color(20, 80, 80))
-                        .setMaterial(new Material().setKd(0.3).setKs(0.5).setShininess(100).setkR(0.6)),
+                        .setEmission(Color.BLACK)
+                        .setMaterial(new Material().setKd(0.3).setKs(0.4).setShininess(150).setkR(1.0)),
 
-                // Glass panel above (horizontal)
-                new Triangle(new Point(-70, 70, -150), new Point(70, 70, -150), new Point(70, -70, -150))
+                // Transparent glass panel from the top
+                new Triangle(new Point(-100, 100, -100), new Point(100, 100, -100), new Point(100, -100, -100))
                         .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.1).setKs(0.8).setShininess(200).setkT(0.9)),
-                new Triangle(new Point(-70, 70, -150), new Point(70, -70, -150), new Point(-70, -70, -150))
+                        .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95)),
+                new Triangle(new Point(-100, 100, -100), new Point(100, -100, -100), new Point(-100, -100, -100))
                         .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.1).setKs(0.8).setShininess(200).setkT(0.9)),
-
-                // Mirror on the right wall
-                new Triangle(new Point(250, -300, -250), new Point(280, -300, -250), new Point(280, 300, -250))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setkR(1.0)),
-                new Triangle(new Point(250, -300, -250), new Point(280, 300, -250), new Point(250, 300, -250))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setkR(1.0)),
-
-                // Emissive triangle acting as ceiling light
-                new Triangle(new Point(-30, 100, -30), new Point(30, 100, -30), new Point(0, 100, -80))
-                        .setEmission(new Color(255, 230, 200))
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10))
+                        .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95))
         );
 
-        // Light source
+        // Light source - positioned to the side and above
         scene.lights.add(
-                new SpotLight(new Color(1000, 600, 500), new Point(50, 100, 200), new Vector(-0.3, -0.6, -1))
-                        .setkL(0.0004).setkQ(0.00002)
+                new SpotLight(new Color(1000, 600, 400),
+                        new Point(100, 150, 150), new Vector(-1, -1.5, -2))
+                        .setkL(0.0002).setkQ(0.00001)
         );
 
+        // Fix: Avoid using Vector.ZERO
         cameraBuilder
-                .setLocation(new Point(0, 0, 1000))
-                .setDirection(new Vector(0, 0, -1))
-                .setVpDistance(1000).setVpSize(200, 200)
+                .setLocation(new Point(0, 0, 800))
+                .setDirection(new Point(0, 0, 800), (Vector) new Point(0, 0, -150)) // from, to
+                .setVpDistance(800).setVpSize(200, 200)
                 .setResolution(800, 800)
                 .build()
                 .renderImage()
-                .writeToImage("complexGlassyBlueSphereScene");
+                .writeToImage("stableBlueGlassSphereScene");
     }
 
 }
