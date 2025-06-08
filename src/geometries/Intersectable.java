@@ -15,13 +15,37 @@ import java.util.List;
  */
 public abstract class Intersectable {
 
-    public final List<Intersection> findIntersections(Ray ray) {
-        return calculateIntersections(ray, Double.POSITIVE_INFINITY);
+    /**
+     * Finds the intersections of a ray with the geometry.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of intersection points, or null if there are no intersections
+     */
+    public final List<Point> findIntersections(Ray ray) {
+        var list = calculateIntersections(ray);
+        return list == null ? null : list.stream().map(intersection -> intersection.point).toList();
     }
-    public final List<Intersection> calculateIntersections(Ray ray, double maxDistance) {
-        return calculateIntersectionsHelper(ray, maxDistance);
+
+    /**
+     * Calculates the intersections of a ray with the geometry.
+     * This method should be implemented by subclasses to provide specific intersection logic.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of Intersection objects, or null if there are no intersections
+     */
+    protected abstract List<Intersection> calculateIntersectionsHelper(Ray ray);
+
+    /**
+     * Calculates the intersections of a ray with the geometry.
+     * This method is a wrapper around the protected method to provide a public interface.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of Intersection objects, or null if there are no intersections
+     */
+    public final List<Intersection> calculateIntersections(Ray ray) {
+        return calculateIntersectionsHelper(ray);
     }
-    protected abstract List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance);
+
     /**
      * Represents an intersection between a ray and a geometry.
      * Contains information about the geometry, intersection point, material, and related vectors.

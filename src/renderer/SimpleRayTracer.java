@@ -3,7 +3,8 @@ package renderer;
 import primitives.*;
 import scene.Scene;
 import lighting.*;
-import geometries.Intersectable. Intersection;
+import geometries.Intersectable.Intersection;
+
 import java.util.List;
 
 
@@ -29,8 +30,8 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
     @Override
-    public Color traceRay(Ray ray,double maxDistance) {
-        List<Intersection> intersections = scene.geometries.calculateIntersections(ray, maxDistance);
+    public Color traceRay(Ray ray) {
+        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
         if (intersections == null) {
             return scene.background;
         }
@@ -127,11 +128,39 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
     private boolean unshaded(Intersection intersection) {
-        Vector lightDirection = intersection.l.scale(-1); // from point to light
+        // Compute the direction from the intersection point to the light
+        Vector lightDirection = intersection.l.scale(-1);
+
+        // Add a small delta to the point in the direction of the normal to avoid self-intersection
         Vector delta = intersection.normal.scale(intersection.lNormal < 0 ? DELTA : -DELTA);
-        Ray lightRay = new Ray(intersection.point.add(delta), lightDirection);
-        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay, intersection.light.getDistance(intersection.point));
-        return intersections == null || intersections.isEmpty();
+        Point point = intersection.point.add(delta);
+
+        // Create the shadow ray
+        Ray lightRay = new Ray(point, lightDirection);
+
+        // Calculate intersections along the light ray
+        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay);
+
+        // If no intersections, the point is unshaded
+        if (intersections == null) {
+            return true;
+        }
+
+        // Calculate the distance to the light source from the intersection point
+        double lightDistance = intersection.l.length();
+
+        // Check if any intersection is closer to the origin than the light source
+        for (Intersection shadowIntersection : intersections) {
+            double shadowDistance = shadowIntersection.point.distance(point);
+            if (shadowDistance < lightDistance) {
+                // There is an object blocking the light
+                return false;
+            }
+        }
+
+        // No object is blocking the light
+        return true;
     }
+
 
 }

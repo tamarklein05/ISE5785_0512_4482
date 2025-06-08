@@ -44,7 +44,7 @@ public class Tube extends RadialGeometry {
     }
 
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray,double maxDistance) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
         return null;
     }
 }

@@ -6,6 +6,7 @@ import primitives.Vector;
 
 import java.util.List;
 
+import static primitives.Util.alignZero;
 import static primitives.Util.isZero;
 
 /**
@@ -26,9 +27,9 @@ public class Triangle extends Polygon {
     }
 
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray,double maxDistance) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
 
-        // Check if the ray starts at one of the triangle's vertices
+        //Check if the ray starts at one of the triangle 's vertices
         Point rayP0 = ray.getHead();
         if (rayP0.equals(this.vertices.get(0)) || rayP0.equals(this.vertices.get(1))
                 || rayP0.equals(this.vertices.get(2))) {
@@ -59,8 +60,8 @@ public class Triangle extends Polygon {
 
         // Check if the ray intersects the triangle
         if ((vn1 > 0 && vn2 > 0 && vn3 > 0) || (vn1 < 0 && vn2 < 0 && vn3 < 0)) {
-            List<Intersection> points = plane.findIntersections(ray);
-            return points == null ? null : List.of(new Intersection(this, points.getFirst().point));
+            List<Point> points = plane.findIntersections(ray);
+            return points == null ? null : List.of(new Intersection(this, points.getFirst()));
         }
         return null;
     }

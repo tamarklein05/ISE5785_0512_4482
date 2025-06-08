@@ -41,8 +41,8 @@ public abstract class Geometry extends Intersectable {
     }
 
     @Override
-    protected List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
-        var list = calculateIntersections(ray, maxDistance);
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
+        var list = calculateIntersections(ray);
         return list == null ? null : list.stream().map(intersection -> intersection).toList();
     }
 }

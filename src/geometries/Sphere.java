@@ -36,9 +36,7 @@ public class Sphere extends RadialGeometry {
     }
 
     @Override
-
-    protected List<Intersection> calculateIntersectionsHelper (Ray ray,double maxDistance) {
-
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
 
         // If the beginning point of the ray is on the sphere center, return the point
         // on the sphere's radius

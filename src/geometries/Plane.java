@@ -56,7 +56,8 @@ public class Plane extends Geometry {
     }
 
     @Override
-    protected List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
+
         // Calculate the dot product of the plane's normal vector with the ray's direction vector
         double nv = normal.dotProduct(ray.getDirection());
         if (isZero(nv)) { // if the dot product is zero, the ray is parallel to the plane and doesn't
@@ -75,6 +76,5 @@ public class Plane extends Geometry {
         } catch (Exception ex) { // if an exception occurs during the calculation, return null
             return null;
         }
-
     }
 }
