@@ -198,12 +198,13 @@ class ReflectionRefractionTests {
         // ======== CAMERA SETUP ========
         cameraBuilder
                 .setLocation(new Point(0, 0, 1000))
-                .setDirection(new Vector(0, 0, -1))
+                .setDirection(new Point(0, 0, -1), Vector.AXIS_Y)
                 .setVpDistance(1000).setVpSize(300, 300)
                 .setResolution(800, 800)
                 .build()
                 .renderImage()
                 .writeToImage("advancedReflectionRefractionScene");
+
     }
 
 }
