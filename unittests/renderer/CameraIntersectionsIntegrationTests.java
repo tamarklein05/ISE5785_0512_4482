@@ -1,6 +1,7 @@
 package renderer;
 
 import geometries.Geometry;
+import geometries.Intersectable;
 import geometries.Sphere;
 import org.junit.jupiter.api.Test;
 import primitives.Point;
@@ -48,7 +49,7 @@ public class CameraIntersectionsIntegrationTests {
         // Loop over each pixel (i, j) in the 3x3 view plane
         for (int j = 0; j < 3; j++)
             for (int i = 0; i < 3; i++) {
-                List<Point> intersectionsList = geometry.findIntersections(camera.constructRay(3, 3, j, i));
+                List<Intersectable.Intersection> intersectionsList = geometry.findIntersections(camera.constructRay(3, 3, j, i));
                 intersections += intersectionsList != null ? intersectionsList.size() : 0;
             }
 

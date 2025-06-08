@@ -26,7 +26,7 @@ public class Triangle extends Polygon {
     }
 
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray,double maxDistance) {
 
         // Check if the ray starts at one of the triangle's vertices
         Point rayP0 = ray.getHead();

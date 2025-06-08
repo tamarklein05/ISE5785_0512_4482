@@ -3,9 +3,10 @@ package geometries;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
-import static primitives.Util.*;
 
 import java.util.List;
+
+import static primitives.Util.alignZero;
 
 /**
  * The Sphere class represents a sphere in 3D space.
@@ -36,7 +37,7 @@ public class Sphere extends RadialGeometry {
 
     @Override
 
-    protected List<Intersection> calculateIntersectionsHelper (Ray ray) {
+    protected List<Intersection> calculateIntersectionsHelper (Ray ray,double maxDistance) {
 
 
         // If the beginning point of the ray is on the sphere center, return the point

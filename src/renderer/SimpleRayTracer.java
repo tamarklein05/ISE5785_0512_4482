@@ -29,8 +29,8 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
     @Override
-    public Color traceRay(Ray ray) {
-        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
+    public Color traceRay(Ray ray,double maxDistance) {
+        List<Intersection> intersections = scene.geometries.calculateIntersections(ray, maxDistance);
         if (intersections == null) {
             return scene.background;
         }
@@ -126,11 +126,12 @@ public class SimpleRayTracer extends RayTracerBase {
         return intersection.material.kD.scale(Math.abs(intersection.lNormal));
     }
 
-    private boolean unshaded(Intersection intersection){
-        Vector lightDirection = intersection.l.scale(-1); // from point to light source
-        Vector delta = intersection.normal.scale(intersection.lNormal<0?DELTA:-DELTA);
+    private boolean unshaded(Intersection intersection) {
+        Vector lightDirection = intersection.l.scale(-1); // from point to light
+        Vector delta = intersection.normal.scale(intersection.lNormal < 0 ? DELTA : -DELTA);
         Ray lightRay = new Ray(intersection.point.add(delta), lightDirection);
-        List<Intersection> intersections = scene.geometries.calculateIntersectionsHelper(lightRay, intersection.light.getDistance(intersection.point));
-        return intersections == null;
+        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay, intersection.light.getDistance(intersection.point));
+        return intersections == null || intersections.isEmpty();
     }
+
 }

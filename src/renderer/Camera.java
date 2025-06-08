@@ -109,7 +109,8 @@ public class Camera implements Cloneable {
      */
     private void castRay(int nx, int ny, int i, int j) {
         Ray ray = constructRay(nx, ny, j, i);            // create ray through pixel
-        Color color = rayTracer.traceRay(ray);           // trace color through scene
+        double maxDistance=0;
+        Color color = rayTracer.traceRay(ray, maxDistance);           // trace color through scene
         imageWriter.writePixel(j, i, color);             // write pixel to image
     }
 
