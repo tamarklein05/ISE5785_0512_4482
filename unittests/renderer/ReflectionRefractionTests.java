@@ -110,101 +110,69 @@ class ReflectionRefractionTests {
                 .writeToImage("refractionShadow");
     }
     @Test
-    void advancedReflectionRefractionScene() {
-        scene.setAmbientLight(new AmbientLight(new Color(20, 20, 20)));
+    void complexTransparentReflectiveScene_noZeroVector() {
+        scene.setAmbientLight(new AmbientLight(new Color(30, 30, 30)));
 
-        // ======== FLOOR ========
+        // רצפה - שחורה עם השתקפות
         scene.geometries.add(
-                new Triangle(new Point(-400, -400, -300), new Point(400, -400, -300), new Point(400, 400, -300))
-                        .setEmission(new Color(30, 30, 30))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(100)),
-                new Triangle(new Point(-400, -400, -300), new Point(400, 400, -300), new Point(-400, 400, -300))
-                        .setEmission(new Color(30, 30, 30))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(100))
+                new Triangle(new Point(-300, -300, -300), new Point(300, -300, -300), new Point(300, 300, -300))
+                        .setEmission(new Color(20, 20, 20))
+                        .setMaterial(new Material().setKd(0.6).setKs(0.4).setShininess(100).setkR(0.3)),
+                new Triangle(new Point(-300, -300, -300), new Point(300, 300, -300), new Point(-300, 300, -300))
+                        .setEmission(new Color(20, 20, 20))
+                        .setMaterial(new Material().setKd(0.6).setKs(0.4).setShininess(100).setkR(0.3))
         );
 
-        // ======== BACK WALL (GLOWING) ========
+        // קיר אחורי זוהר קלות
         scene.geometries.add(
-                new Triangle(new Point(-400, -400, -600), new Point(400, -400, -600), new Point(400, 400, -600))
-                        .setEmission(new Color(50, 10, 10))
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10)),
-                new Triangle(new Point(-400, -400, -600), new Point(400, 400, -600), new Point(-400, 400, -600))
-                        .setEmission(new Color(50, 10, 10))
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10))
+                new Triangle(new Point(-300, -300, -600), new Point(300, -300, -600), new Point(300, 300, -600))
+                        .setEmission(new Color(20, 10, 30))
+                        .setMaterial(new Material().setKd(0.3).setKs(0.2).setShininess(50)),
+                new Triangle(new Point(-300, -300, -600), new Point(300, 300, -600), new Point(-300, 300, -600))
+                        .setEmission(new Color(20, 10, 30))
+                        .setMaterial(new Material().setKd(0.3).setKs(0.2).setShininess(50))
         );
 
-        // ======== TRANSPARENT GLASS CEILING ========
+        // כדור זכוכית שקוף עם השתקפות
         scene.geometries.add(
-                new Triangle(new Point(-300, 300, 100), new Point(300, 300, 100), new Point(300, -300, 100))
+                new Sphere(new Point(-50, 0, -200), 50)
+                        .setEmission(new Color(10, 20, 80))
+                        .setMaterial(new Material().setKd(0.2).setKs(0.8).setShininess(300).setkT(0.9).setkR(0.2))
+        );
+
+        // כדור אטום עם ברק חזק
+        scene.geometries.add(
+                new Sphere(new Point(70, -30, -150), 30)
+                        .setEmission(new Color(80, 10, 10))
+                        .setMaterial(new Material().setKd(0.4).setKs(0.6).setShininess(150))
+        );
+
+        // משטח זכוכית דק מעל – שקוף כמעט לגמרי
+        scene.geometries.add(
+                new Triangle(new Point(-100, 100, -100), new Point(100, 100, -100), new Point(100, -100, -100))
                         .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.1).setKs(0.8).setShininess(300).setkT(0.85)),
-                new Triangle(new Point(-300, 300, 100), new Point(300, -300, 100), new Point(-300, -300, 100))
+                        .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95)),
+                new Triangle(new Point(-100, 100, -100), new Point(100, -100, -100), new Point(-100, -100, -100))
                         .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.1).setKs(0.8).setShininess(300).setkT(0.85))
+                        .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95))
         );
 
-        // ======== MIRROR WALL (RIGHT SIDE) ========
-        scene.geometries.add(
-                new Triangle(new Point(350, -400, -300), new Point(370, -400, -300), new Point(370, 400, -300))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setkR(1.0)),
-                new Triangle(new Point(350, -400, -300), new Point(370, 400, -300), new Point(350, 400, -300))
-                        .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setkR(1.0))
-        );
-
-        // ======== TRANSPARENT TRIANGLE IN FRONT ========
-        scene.geometries.add(
-                new Triangle(new Point(-60, -60, -150), new Point(60, -60, -150), new Point(0, 60, -150))
-                        .setEmission(new Color(100, 20, 20))
-                        .setMaterial(new Material().setKd(0.3).setKs(0.5).setShininess(150).setkT(0.6))
-        );
-
-        // ======== REFLECTIVE TRIANGLE BEHIND ========
-        scene.geometries.add(
-                new Triangle(new Point(-50, -50, -200), new Point(50, -50, -200), new Point(0, 50, -200))
-                        .setEmission(new Color(20, 60, 120))
-                        .setMaterial(new Material().setKd(0.3).setKs(0.5).setShininess(100).setkR(0.5))
-        );
-
-        // ======== COLORFUL SPHERES ========
-        scene.geometries.add(
-                new Sphere(new Point(-100, -100, -180), 30)
-                        .setEmission(new Color(0, 255, 255))
-                        .setMaterial(new Material().setKd(0.4).setKs(0.6).setShininess(100).setkT(0.5)),
-
-                new Sphere(new Point(100, -80, -190), 40)
-                        .setEmission(new Color(255, 100, 100))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.5).setShininess(120).setkR(0.5)),
-
-                new Sphere(new Point(0, 100, -170), 35)
-                        .setEmission(new Color(100, 255, 100))
-                        .setMaterial(new Material().setKd(0.3).setKs(0.7).setShininess(150).setkT(0.3).setkR(0.3))
-        );
-
-        // ======== EMISSIVE LIGHT TRIANGLE ABOVE ========
-        scene.geometries.add(
-                new Triangle(new Point(-50, 150, 80), new Point(50, 150, 80), new Point(0, 150, 30))
-                        .setEmission(new Color(255, 240, 200)) // warm light
-                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10))
-        );
-
-        // ======== SPOT LIGHT ========
+        // מקור אור – ספוט אור חמים מעל
         scene.lights.add(
-                new SpotLight(new Color(1000, 700, 400), new Point(0, 150, 200), new Vector(0, -1, -2))
-                        .setkL(0.0004).setkQ(0.00002)
+                new SpotLight(new Color(1000, 700, 500), new Point(0, 100, 200), new Vector(0, -1, -2))
+                        .setkL(0.0001).setkQ(0.00001)
         );
 
-        // ======== CAMERA SETUP ========
+        // ✅ מצלמה תקינה: direction ≠ Vector.ZERO
         cameraBuilder
-                .setLocation(new Point(0, 0, 1000))
-                .setDirection(new Point(0, 0, -1), new Vector(0, 1, 0))
+                .setLocation(new Point(0, 0, 1000))  // מיקום המצלמה
+                .setDirection(new Point(0, 0, -100), new Vector(0, 1, 0)) // מבט לכיוון Z- מלמעלה
                 .setVpDistance(1000)
                 .setVpSize(300, 300)
                 .setResolution(800, 800)
                 .build()
                 .renderImage()
-                .writeToImage("noZeroVectorScene");
+                .writeToImage("complexScene_noZeroVector");
     }
 
 }
