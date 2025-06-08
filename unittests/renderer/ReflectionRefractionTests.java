@@ -1,13 +1,15 @@
 package renderer;
 
-import static java.awt.Color.*;
-
+import geometries.Sphere;
+import geometries.Triangle;
+import lighting.AmbientLight;
+import lighting.SpotLight;
 import org.junit.jupiter.api.Test;
-
-import geometries.*;
-import lighting.*;
 import primitives.*;
 import scene.Scene;
+
+import static java.awt.Color.BLUE;
+import static java.awt.Color.RED;
 
 /**
  * Tests for reflection and transparency functionality, test for partial
@@ -107,4 +109,45 @@ class ReflectionRefractionTests {
                 .renderImage() //
                 .writeToImage("refractionShadow");
     }
+    @Test
+    void customReflectionRefractionScene() {
+        scene.setAmbientLight(new AmbientLight(new Color(30, 30, 30)));
+
+        scene.geometries.add(
+                // Reflective triangle
+                new Triangle(new Point(200, -200, -200), new Point(-200, -200, -200), new Point(0, 200, -200))
+                        .setEmission(new Color(20, 20, 80))
+                        .setMaterial(new Material().setKd(0.4).setKs(0.3).setShininess(100).setkR(0.7)),
+
+                // Transparent triangle
+                new Triangle(new Point(-100, -100, -150), new Point(100, -100, -150), new Point(0, 100, -150))
+                        .setEmission(new Color(80, 20, 20))
+                        .setMaterial(new Material().setKd(0.3).setKs(0.4).setShininess(100).setkT(0.6)),
+
+                // Emissive plane (like a glowing wall behind)
+                new Triangle(new Point(-300, -300, -400), new Point(300, -300, -400), new Point(0, 300, -400))
+                        .setEmission(new Color(100, 60, 0)) // yellow-orange glow
+                        .setMaterial(new Material().setKd(0.1).setKs(0.1).setShininess(10)),
+
+                // Flat polygon as a surface under everything
+                new Triangle(new Point(-300, -300, -250), new Point(300, -300, -250), new Point(0, 300, -250))
+                        .setEmission(new Color(30, 30, 30))
+                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(80))
+        );
+
+        scene.lights.add(
+                new SpotLight(new Color(800, 500, 300), new Point(50, 50, 100), new Vector(-1, -1, -2))
+                        .setkL(0.0001).setkQ(0.000005)
+        );
+
+        cameraBuilder
+                .setLocation(new Point(0, 0, 800))
+                .setDirection(Point.ZERO, Vector.AXIS_Y)
+                .setVpDistance(800).setVpSize(200, 200)
+                .setResolution(600, 600)
+                .build()
+                .renderImage()
+                .writeToImage("customReflectionRefractionScene");
+    }
+
 }
