@@ -110,34 +110,41 @@ class ReflectionRefractionTests {
                 .writeToImage("refractionShadow");
     }
     @Test
-    void stableBlueGlassSphereScene() {
-        scene.setAmbientLight(new AmbientLight(new Color(20, 20, 20)));
+    void reliableComplexScene() {
+        // Ambient light for subtle illumination
+        scene.setAmbientLight(new AmbientLight(new Color(30, 30, 30)));
 
+        // Floor (two triangles)
         scene.geometries.add(
-                // Floor
                 new Triangle(new Point(-300, -300, -250), new Point(300, -300, -250), new Point(300, 300, -250))
                         .setEmission(new Color(40, 40, 40))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.4).setShininess(100)),
+                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(100)),
                 new Triangle(new Point(-300, -300, -250), new Point(300, 300, -250), new Point(-300, 300, -250))
                         .setEmission(new Color(40, 40, 40))
-                        .setMaterial(new Material().setKd(0.5).setKs(0.4).setShininess(100)),
+                        .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(100))
+        );
 
-                // Transparent blue sphere (glass-like)
+        // Large transparent blue sphere (glass)
+        scene.geometries.add(
                 new Sphere(new Point(0, 0, -150), 60)
                         .setEmission(new Color(20, 40, 130))
                         .setMaterial(new Material()
                                 .setKd(0.2)
                                 .setKs(0.8)
                                 .setShininess(300)
-                                .setkT(0.85)
-                                .setkR(0.15)),
+                                .setkT(0.85) // Transparency
+                                .setkR(0.15)) // Slight reflection
+        );
 
-                // Mirror triangle behind the sphere
+        // Reflective triangle behind sphere
+        scene.geometries.add(
                 new Triangle(new Point(-80, -80, -280), new Point(80, -80, -280), new Point(0, 80, -280))
                         .setEmission(Color.BLACK)
-                        .setMaterial(new Material().setKd(0.3).setKs(0.4).setShininess(150).setkR(1.0)),
+                        .setMaterial(new Material().setKd(0.3).setKs(0.4).setShininess(150).setkR(1.0))
+        );
 
-                // Transparent glass panel from the top
+        // Transparent glass panel on top (two triangles)
+        scene.geometries.add(
                 new Triangle(new Point(-100, 100, -100), new Point(100, 100, -100), new Point(100, -100, -100))
                         .setEmission(Color.BLACK)
                         .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95)),
@@ -146,22 +153,24 @@ class ReflectionRefractionTests {
                         .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95))
         );
 
-        // Light source - positioned to the side and above
+        // Spot light from upper right
         scene.lights.add(
                 new SpotLight(new Color(1000, 600, 400),
-                        new Point(100, 150, 150), new Vector(-1, -1.5, -2))
+                        new Point(150, 150, 100), new Vector(-1, -1, -1).normalize())
                         .setkL(0.0002).setkQ(0.00001)
         );
 
-        // Fix: Avoid using Vector.ZERO
+        // Camera setup - use from and to points to avoid zero vector
         cameraBuilder
                 .setLocation(new Point(0, 0, 800))
-                .setDirection(new Point(0, 0, 800), (Vector) new Point(0, 0, -150)) // from, to
-                .setVpDistance(800).setVpSize(200, 200)
+                .setDirection(new Point(0, 0, 800), (Vector) new Point(0, 0, -150)) // This creates a proper direction vector
+                .setVpDistance(800)
+                .setVpSize(200, 200)
                 .setResolution(800, 800)
                 .build()
                 .renderImage()
-                .writeToImage("stableBlueGlassSphereScene");
+                .writeToImage("reliableComplexScene");
     }
+
 
 }
