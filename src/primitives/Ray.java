@@ -1,12 +1,16 @@
 package primitives;
+
 import geometries.Intersectable.Intersection;
 
 import java.util.List;
+
 /**
  * This class represents a ray in 3D space. A ray is defined by a starting point (head) and a direction vector.
  * The direction vector is normalized to ensure that it has a magnitude of 1.
  */
 public final class Ray {
+    private static final double DELTA = 0.000001;
+
     /**
      * The starting point of the ray. This is where the ray originates.
      */
@@ -28,6 +32,12 @@ public final class Ray {
     public Ray(Point head, Vector direction) {
         this.head = head;
         this.direction = direction.normalize();
+    }
+
+    public Ray(Point head, Vector direction, Vector normal) {
+        this.direction = direction;
+        double nv = normal.dotProduct(this.direction);
+        this.head = head.add(normal.scale(nv > 0 ? DELTA : -DELTA));
     }
 
     /**
@@ -75,9 +85,11 @@ public final class Ray {
      * @param intersections a list of {@link Point} objects to search through
      * @return the {@link Point} from the list that is closest to the head, or {@code null} if the list is empty
      */
-    public Intersection findClosestIntersection (List<Intersection> intersections) {
+    public Intersection findClosestIntersection(List<Intersection> intersections) {
+        if (intersections == null || intersections.isEmpty()) return null;
         // Variable to store the closest point found so far; initially null
-        Intersection closest = null;;
+        Intersection closest = null;
+        ;
 
         // Initialize the minimum distance with the largest possible value
         double minDistance = Double.POSITIVE_INFINITY;
@@ -97,11 +109,12 @@ public final class Ray {
         // Return the closest point found, or null if list was empty
         return closest;
     }
+
     public Point findClosestPoint(List<Point> points) {
         return points == null ? null
                 : findClosestIntersection(points.stream().map(p -> new Intersection(null, p)).toList()).point;
     }
 
-    }
+}
 
 

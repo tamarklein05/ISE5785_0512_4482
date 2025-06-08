@@ -45,20 +45,16 @@ public class Geometries extends Intersectable {
 
     @Override
     protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
-        List<Intersection> intersections = null; // Final result: list of intersection points found
+        List<Intersection> intersections = new LinkedList<>();
 
-        for (Intersectable geometry : geometries) { // For each shape (geometry) in the Geometries collection
-            List<Intersection> geoIntersections = geometry.calculateIntersections(ray); // Calculate its intersections
-
-            if (geoIntersections != null) { // If intersections were found for this geometry
-                if (intersections == null) { // Create the result list if this is the first time we find intersections
-                    intersections = new LinkedList<>();
-                }
-                intersections.addAll(geoIntersections); // Add the found intersections to the final list
+        for (Intersectable geometry : geometries) {
+            List<Intersection> geoIntersections = geometry.calculateIntersections(ray);
+            if (geoIntersections != null) {
+                intersections.addAll(geoIntersections);
             }
         }
 
-        return intersections; // Return all intersections found (or null if none)
+        return intersections.isEmpty() ? null : intersections;
     }
 
 }
