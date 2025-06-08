@@ -181,15 +181,15 @@ class ReflectionRefractionTests {
                         .setkL(0.0004).setkQ(0.00002)
         );
 
-        // Configure the camera and render the image
-        cameraBuilder
+        // Create a new camera instance from builder to avoid state issues
+        Camera camera = cameraBuilder
                 .setLocation(new Point(0, 0, 1000))
-                .setDirection(Point.ZERO, Vector.AXIS_Y)
+                .setDirection(new Vector(0, 0, -1)) // Camera looks toward negative Z axis
                 .setVpDistance(1000).setVpSize(200, 200)
                 .setResolution(800, 800)
-                .build()
-                .renderImage()
-                .writeToImage("complexRefractionReflectionScene");
+                .build();
+
+        camera.renderImage().writeToImage("complexRefractionReflectionScene");
     }
 
 }
