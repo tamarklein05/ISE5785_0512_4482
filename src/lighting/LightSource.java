@@ -26,6 +26,14 @@ public interface LightSource {
      */
     Vector getL(Point p);
 
+    /**
+     * Returns the distance from the light source to the specified point.
+     * For point lights, this is the actual distance; for directional lights,
+     * it is considered infinite.
+     *
+     * @param point the point in the scene
+     * @return the distance from the light source to the point
+     */
     double getDistance(Point point);
 
 }

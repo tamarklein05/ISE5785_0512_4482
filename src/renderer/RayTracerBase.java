@@ -34,6 +34,6 @@ public abstract class RayTracerBase {
      * @param ray the ray to be traced through the scene
      * @return the calculated {@link Color} resulting from tracing the ray
      */
-    public abstract Color traceRay(Ray ray,double maxDistance);
+    public abstract Color traceRay(Ray ray);
 }
 

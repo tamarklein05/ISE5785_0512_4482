@@ -3,7 +3,8 @@ package renderer;
 import primitives.*;
 import scene.Scene;
 import lighting.*;
-import geometries.Intersectable. Intersection;
+import geometries.Intersectable.Intersection;
+
 import java.util.List;
 
 
@@ -29,8 +30,8 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
     @Override
-    public Color traceRay(Ray ray,double maxDistance) {
-        List<Intersection> intersections = scene.geometries.calculateIntersections(ray, maxDistance);
+    public Color traceRay(Ray ray) {
+        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
         if (intersections == null) {
             return scene.background;
         }
@@ -55,7 +56,7 @@ public class SimpleRayTracer extends RayTracerBase {
         }
         // Return local lighting effects only (without emission or ambient)
         return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().kA)
-                .add(calcColorLocalEffects(intersection));
+                .add(calcLocalEffects(intersection));
     }
 
     /**
@@ -94,13 +95,17 @@ public class SimpleRayTracer extends RayTracerBase {
      * @param intersection the geometry point to calculate color for
      * @return the color at the given point, accounting for local effects
      */
-    private Color calcColorLocalEffects(Intersection intersection) {
-        Color color = intersection.geometry.getEmission();
-        for (LightSource lightSource : scene.lights)
-            if (setLightSource(intersection, lightSource))
-                color = color.add(lightSource.getIntensity(intersection.point)
-                        .scale(calcDiffusive(intersection).add(calcSpecular(intersection))));
+    Color calcLocalEffects(Intersection intersection) {
 
+        Color color = intersection.geometry.getEmission();
+        for (LightSource lightSource : scene.lights) {
+            if (setLightSource(intersection, lightSource)) {
+                if (!setLightSource(intersection, lightSource) || !unshaded(intersection))
+                    continue;
+                Color iL = lightSource.getIntensity(intersection.point);
+                color = color.add(iL.scale(calcDiffusive(intersection).add(calcSpecular(intersection))));
+            }
+        }
         return color;
     }
 
@@ -126,12 +131,50 @@ public class SimpleRayTracer extends RayTracerBase {
         return intersection.material.kD.scale(Math.abs(intersection.lNormal));
     }
 
+    /**
+     * Determines if a given intersection point is unshaded (i.e., not in shadow).
+     * It shoots a shadow ray toward the light source and checks if any geometry
+     * blocks the light before it reaches the intersection point.
+     *
+     * @param intersection the intersection point to test for shading
+     * @return true if the intersection point is not in shadow (fully lit), false if blocked
+     */
     private boolean unshaded(Intersection intersection) {
-        Vector lightDirection = intersection.l.scale(-1); // from point to light
+        // Compute the direction of the light ray (from point to light source)
+        Vector lightDirection = intersection.l.scale(-1);
+
+        // Shift the intersection point slightly along the normal to avoid self-shadowing
+        // (use DELTA to prevent intersection with the same geometry due to floating-point errors)
         Vector delta = intersection.normal.scale(intersection.lNormal < 0 ? DELTA : -DELTA);
-        Ray lightRay = new Ray(intersection.point.add(delta), lightDirection);
-        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay, intersection.light.getDistance(intersection.point));
-        return intersections == null || intersections.isEmpty();
+        Point point = intersection.point.add(delta);
+
+        // Create a shadow ray from the shifted point in the light direction
+        Ray lightRay = new Ray(point, lightDirection);
+
+        // Find all intersections of the shadow ray with the scene geometries
+        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay);
+
+        // If there are no intersections along the shadow ray, the point is fully lit
+        if (intersections == null) {
+            return true;
+        }
+
+        // Calculate the distance from the intersection point to the light source
+        double lightDistance = intersection.light.getDistance(point);
+
+        // Check if any intersection is closer to the point than the light source itself
+        for (Intersection shadowIntersection : intersections) {
+            double shadowDistance = shadowIntersection.point.distance(point);
+
+            // If an object blocks the light before it reaches the point, it is in shadow
+            if (shadowDistance < lightDistance) {
+                return false;
+            }
+        }
+
+        // No blocking objects found; the point is unshaded
+        return true;
     }
+
 
 }
