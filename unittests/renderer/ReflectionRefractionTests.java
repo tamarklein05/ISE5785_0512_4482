@@ -110,40 +110,40 @@ class ReflectionRefractionTests {
                 .writeToImage("refractionShadow");
     }
     @Test
-    void reliableComplexScene() {
-        // Ambient light for subtle illumination
-        scene.setAmbientLight(new AmbientLight(new Color(30, 30, 30)));
+    void robustReflectionRefractionScene() {
+        // Ambient light for soft general lighting
+        scene.setAmbientLight(new AmbientLight(new Color(40, 40, 40)));
 
-        // Floor (two triangles)
+        // Floor as two large triangles with moderate diffuse and specular reflections
         scene.geometries.add(
-                new Triangle(new Point(-300, -300, -250), new Point(300, -300, -250), new Point(300, 300, -250))
-                        .setEmission(new Color(40, 40, 40))
+                new Triangle(new Point(-300, -300, -300), new Point(300, -300, -300), new Point(300, 300, -300))
+                        .setEmission(new Color(50, 50, 50))
                         .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(100)),
-                new Triangle(new Point(-300, -300, -250), new Point(300, 300, -250), new Point(-300, 300, -250))
-                        .setEmission(new Color(40, 40, 40))
+                new Triangle(new Point(-300, -300, -300), new Point(300, 300, -300), new Point(-300, 300, -300))
+                        .setEmission(new Color(50, 50, 50))
                         .setMaterial(new Material().setKd(0.5).setKs(0.3).setShininess(100))
         );
 
-        // Large transparent blue sphere (glass)
+        // Large transparent blue sphere (glass-like)
         scene.geometries.add(
-                new Sphere(new Point(0, 0, -150), 60)
+                new Sphere(new Point(0, 0, -150), 70)
                         .setEmission(new Color(20, 40, 130))
                         .setMaterial(new Material()
                                 .setKd(0.2)
-                                .setKs(0.8)
-                                .setShininess(300)
-                                .setkT(0.85) // Transparency
-                                .setkR(0.15)) // Slight reflection
+                                .setKs(0.7)
+                                .setShininess(250)
+                                .setkT(0.85)  // transparency
+                                .setkR(0.15)) // slight reflection
         );
 
-        // Reflective triangle behind sphere
+        // Reflective triangle behind the sphere
         scene.geometries.add(
-                new Triangle(new Point(-80, -80, -280), new Point(80, -80, -280), new Point(0, 80, -280))
+                new Triangle(new Point(-90, -90, -280), new Point(90, -90, -280), new Point(0, 90, -280))
                         .setEmission(Color.BLACK)
                         .setMaterial(new Material().setKd(0.3).setKs(0.4).setShininess(150).setkR(1.0))
         );
 
-        // Transparent glass panel on top (two triangles)
+        // Transparent glass panel above sphere (two triangles)
         scene.geometries.add(
                 new Triangle(new Point(-100, 100, -100), new Point(100, 100, -100), new Point(100, -100, -100))
                         .setEmission(Color.BLACK)
@@ -153,23 +153,24 @@ class ReflectionRefractionTests {
                         .setMaterial(new Material().setKd(0.1).setKs(0.9).setShininess(200).setkT(0.95))
         );
 
-        // Spot light from upper right
+        // Spot light from above-right-front with normalized direction vector (no zero vector)
         scene.lights.add(
-                new SpotLight(new Color(1000, 600, 400),
-                        new Point(150, 150, 100), new Vector(-1, -1, -1).normalize())
+                new SpotLight(new Color(1000, 700, 400),
+                        new Point(150, 150, 100),
+                        new Vector(-1, -1, -1).normalize())
                         .setkL(0.0002).setkQ(0.00001)
         );
 
-        // Camera setup - use from and to points to avoid zero vector
+        // Camera location and direction: using two different points to avoid zero vector
         cameraBuilder
                 .setLocation(new Point(0, 0, 800))
-                .setDirection(new Point(0, 0, 800), (Vector) new Point(0, 0, -150)) // This creates a proper direction vector
+                .setDirection(new Point(0, 0, 800), (Vector) new Point(0, 0, -150)) // from camera to scene center
                 .setVpDistance(800)
                 .setVpSize(200, 200)
                 .setResolution(800, 800)
                 .build()
                 .renderImage()
-                .writeToImage("reliableComplexScene");
+                .writeToImage("robustReflectionRefractionScene");
     }
 
 
