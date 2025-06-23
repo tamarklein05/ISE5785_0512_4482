@@ -101,26 +101,26 @@ public class DiffusiveAndGlossyTests {
                         .setMaterial(new Material().setKd(0.6).setKs(0.3).setShininess(50))
         );
 
-//        // Cylinder behind panel 1 (left) - brighter colors
-//        scene.geometries.add(
-//                new Cylinder(8, new Ray(new Point(-40, -60, -50), new Vector(0, 1, 0)), 60)
-//                        .setEmission(new Color(220, 80, 60)) // Brighter warm red-orange
-//                        .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
-//        );
-//
-//        // Cylinder behind panel 2 (center) - brighter colors
-//        scene.geometries.add(
-//                new Cylinder(8, new Ray(new Point(0, -60, -50), new Vector(0, 1, 0)), 50)
-//                        .setEmission(new Color(80, 150, 220)) // Brighter cool blue
-//                        .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
-//        );
-//
-//        // Cylinder behind panel 3 (right) - brighter colors
-//        scene.geometries.add(
-//                new Cylinder(8, new Ray(new Point(40, -60, -50), new Vector(0, 1, 0)), 40)
-//                        .setEmission(new Color(150, 220, 80)) // Brighter fresh green
-//                        .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
-//        );
+       // Cylinder behind panel 1 (left) - brighter colors
+        scene.geometries.add(
+                new Sphere(new Point(-40, -60, -50), 60)
+                       .setEmission(new Color(220, 80, 60)) // Brighter warm red-orange
+                        .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
+        );
+
+//         Cylinder behind panel 2 (center) - brighter colors
+       scene.geometries.add(
+                new Sphere(new Point(0, -60, -50),  50)
+                       .setEmission(new Color(80, 150, 220)) // Brighter cool blue
+                        .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
+        );
+
+        // Cylinder behind panel 3 (right) - brighter colors
+        scene.geometries.add(
+                new Sphere(new Point(40, -60, -50), 40)
+                        .setEmission(new Color(150, 220, 80)) // Brighter fresh green
+                        .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
+        );
 
         // Glass Panel 1 - least diffusive (clearest glass)
         scene.geometries.add(
