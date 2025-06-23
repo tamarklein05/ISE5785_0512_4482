@@ -161,10 +161,10 @@ class ReflectionRefractionTests {
         );
 
         // Warm spot light from above
-        scene.lights.add(
-                new SpotLight(new Color(1000, 700, 500), new Point(0, 100, 200), new Vector(0, -1, -2))
-                        .setkL(0.0001).setkQ(0.00001)
-        );
+//        scene.lights.add(
+//                new SpotLight(new Color(1000, 700, 500), new Point(0, 100, 200), new Vector(0, -1, -2))
+//                        .setkL(0.0001).setkQ(0.00001)
+//        );
 
         // Camera configuration
         cameraBuilder

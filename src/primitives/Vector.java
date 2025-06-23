@@ -122,4 +122,11 @@ public class Vector extends Point {
     public Vector normalize() {
         return new Vector(this.xyz.reduce(this.length()));
     }
+
+    public Vector createNormal() {
+        if (xyz.equals(Double3.ZERO)) {
+            throw new IllegalArgumentException("Cannot create a normal from a zero vector");
+        }
+        return new Vector(xyz.d2(), -xyz.d1(), 0);
+    }
 }

@@ -310,4 +310,33 @@ class LightsTests {
                 .writeToImage("trianglesMultipleLights");
     }
 
+    @Test
+    void sphereSpotThreeLights() {
+        scene1.geometries.add(sphere);
+
+        Point cameraPos = new Point(0, 0, 1000);
+
+        scene1.lights.add(new SpotLight(sphereLightColor, new Point(0, 0, 100), sphereCenter.subtract(cameraPos).normalize())
+                .setkL(0.001).setkQ(0.0001));
+
+        Point rightPos = sphereCenter.add(new Vector(100, 0, 0));
+        scene1.lights.add(new SpotLight(sphereLightColor, rightPos, sphereCenter.subtract(rightPos).normalize())
+                .setkL(0.001).setkQ(0.0001));
+
+        Point leftPos = sphereCenter.add(new Vector(-100, 0, 0));
+        scene1.lights.add(new SpotLight(sphereLightColor, leftPos, sphereCenter.subtract(leftPos).normalize())
+                .setkL(0.001).setkQ(0.0001));
+
+        camera1
+                .setResolution(500, 500)
+                .build()
+                .renderImage()
+                .writeToImage("lightSphereSpotThreeLights");
+    }
+
+
+
+
+
+
 }
