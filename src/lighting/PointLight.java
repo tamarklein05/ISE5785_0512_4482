@@ -85,7 +85,7 @@ public class PointLight extends Light implements LightSource {
     @Override
     public Color getIntensity(Point point) {
         double d = position.distance(point);
-        return super.getIntensity().scale(1d / (kC + kL * d + kQ * d * d));
+        return intensity.scale(1d / (kC + kL * d + kQ * d * d));
     }
 
     /**

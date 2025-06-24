@@ -13,7 +13,8 @@ import static primitives.Util.isZero;
  * The direction vector is normalized to ensure that it has a magnitude of 1.
  */
 public final class Ray {
-    private static final double DELTA = 0.000001;
+
+    private static final double DELTA = 0.1;
     private static final double DEFAULT_DISTANCE = 1;
 
     /**
@@ -40,9 +41,12 @@ public final class Ray {
     }
 
     public Ray(Point head, Vector direction, Vector normal) {
-        this.direction = direction;
-        double nv = normal.dotProduct(this.direction);
-        this.head = head.add(normal.scale(nv > 0 ? DELTA : -DELTA));
+//        this.direction = direction;
+//        double nv = normal.dotProduct(this.direction);
+//        this.head = head.add(normal.scale(nv > 0 ? DELTA : -DELTA));
+        double dNormal = normal.dotProduct(direction);
+        this.head = isZero(dNormal) ? head : head.add(normal.scale(dNormal > 0 ? DELTA : -DELTA));
+        this.direction = direction.normalize();
     }
 
     /**

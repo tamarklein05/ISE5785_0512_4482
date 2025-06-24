@@ -7,6 +7,7 @@ import geometries.Intersectable.Intersection;
 
 import java.util.List;
 
+import static java.lang.Math.pow;
 import static primitives.Util.alignZero;
 
 /**
@@ -19,9 +20,12 @@ import static primitives.Util.alignZero;
  */
 public class SimpleRayTracer extends RayTracerBase {
 
-    // Constant for ray origin offset for shadows
     private static final int MAX_CALC_COLOR_LEVEL = 10;
     private static final double MIN_CALC_COLOR_K = 0.001;
+    /**
+     * The initial color calculation coefficient.
+     * This is used to initialize the color calculation.
+     */
     private static final Double3 INITIAL_K = Double3.ONE;
 
     /**
@@ -35,7 +39,7 @@ public class SimpleRayTracer extends RayTracerBase {
 
     @Override
     public Color traceRay(Ray ray) {
-        Intersection closestIntersection = findClosestIntersection(ray);
+        var closestIntersection = findClosestIntersection(ray);
         return closestIntersection == null ? scene.background : calcColor(closestIntersection, ray);
     }
 
@@ -48,9 +52,12 @@ public class SimpleRayTracer extends RayTracerBase {
      * @return The final computed color.
      */
     private Color calcColor(Intersection intersection, int level, Double3 k) {
-        Color localColor = calcLocalEffects(intersection, k);
-        Color globalColor = (level == 1) ? Color.BLACK : calcGlobalEffects(intersection, level, k);
-        return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().kA).add(localColor).add(globalColor);
+        Color color = calcColorLocalEffects(intersection, k);
+        return 1 == level
+                ? color
+                //  : MAX_CALC_COLOR_LEVEL - 1 > level
+                //  ? color.add(calcGlobalEffects(intersection, level, k))
+                : color.add(calcGlobalEffects(intersection, level, k));
     }
 
     /**
@@ -62,8 +69,10 @@ public class SimpleRayTracer extends RayTracerBase {
      * or black if the surface normal is perpendicular to the view direction
      */
     private Color calcColor(Intersection intersection, Ray ray) {
-        if (!preprocessIntersection(intersection, ray.getDirection())) return Color.BLACK;
-        return calcColor(intersection, MAX_CALC_COLOR_LEVEL, INITIAL_K);
+        return preprocessIntersection(intersection, ray.getDirection())
+                ? scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().kA)
+                .add(calcColor(intersection, MAX_CALC_COLOR_LEVEL, INITIAL_K))
+                : Color.BLACK;
     }
 
     /**
@@ -71,14 +80,14 @@ public class SimpleRayTracer extends RayTracerBase {
      * scalar product of the ray direction and normal vectors.
      *
      * @param intersection the intersection point
-     * @param vector       the ray direction vector
+     * @param v            the ray direction vector
      * @return true if the intersection is valid, false otherwise
      */
-    public boolean preprocessIntersection(Intersection intersection, Vector vector) {
-        intersection.v = vector;
+    public boolean preprocessIntersection(Intersection intersection, Vector v) {
+        intersection.v = v;
         intersection.normal = intersection.geometry.getNormal(intersection.point);
-        intersection.vNormal = intersection.v.dotProduct(intersection.normal);
-        return !Util.isZero(intersection.vNormal);
+        intersection.vNormal = alignZero(intersection.v.dotProduct(intersection.normal));
+        return intersection.vNormal != 0;
     }
 
     /**
@@ -92,7 +101,7 @@ public class SimpleRayTracer extends RayTracerBase {
     public boolean setLightSource(Intersection intersection, LightSource light) {
         intersection.light = light;
         intersection.l = light.getL(intersection.point);
-        intersection.lNormal = Util.alignZero(intersection.l.dotProduct(intersection.normal));
+        intersection.lNormal = alignZero(intersection.l.dotProduct(intersection.normal));
         return intersection.vNormal * intersection.lNormal >= 0;
     }
 
@@ -103,22 +112,19 @@ public class SimpleRayTracer extends RayTracerBase {
      * @param k            The attenuation factor for transparency.
      * @return The color at the intersection due to local effects.
      */
-    Color calcLocalEffects(Intersection intersection, Double3 k) {
+    private Color calcColorLocalEffects(Intersection intersection, Double3 k) {
         Color color = intersection.geometry.getEmission();
-
-        for (LightSource lightSource : scene.lights) {
-            if (!setLightSource(intersection, lightSource)) continue;
-
-            Double3 ktr = transparency(intersection);
-            if (!ktr.product(k).lowerThan(MIN_CALC_COLOR_K)) {
-                Color iL = lightSource.getIntensity(intersection.point).scale(ktr);
-                color = color
-                        .add(iL.scale(calcDiffusive(intersection)
-                                .add(calcSpecular(intersection))));
+        for (LightSource lightSource : scene.lights)
+            if (setLightSource(intersection, lightSource)) {
+                Double3 ktr = transparency(intersection, lightSource);
+                if (!ktr.product(k).lowerThan(MIN_CALC_COLOR_K)) {
+                    Color iL = lightSource.getIntensity(intersection.point).scale(ktr);
+                    color = color.add(iL.scale(calcDiffusive(intersection).add(calcSpecular(intersection))));
+                }
             }
-        }
         return color;
     }
+
 
     /**
      * Calculates the specular color at a point on a geometry
@@ -126,10 +132,11 @@ public class SimpleRayTracer extends RayTracerBase {
      * @param intersection the intersection
      * @return the specular color at the given point
      */
-    private static Double3 calcSpecular(Intersection intersection) {
-        Vector reflectedVector = intersection.l.subtract(intersection.normal.scale(2 * intersection.lNormal));
-        return intersection.material.kS.scale(Math.pow(Math.max(0, -intersection.v.dotProduct(reflectedVector)), intersection.material.nSH));
-
+    private Double3 calcSpecular(Intersection intersection) {
+        Vector r = intersection.l.subtract(intersection.normal.scale(2 * intersection.lNormal));
+        double vr = alignZero(intersection.v.dotProduct(r));
+        return vr >= 0 ? Double3.ZERO
+                : intersection.material.kS.scale(pow(-vr, intersection.material.nSH));
     }
 
     /**
@@ -256,23 +263,18 @@ public class SimpleRayTracer extends RayTracerBase {
      * @param intersection The intersection point.
      * @return The total transparency factor (ktr).
      */
-    private Double3 transparency(Intersection intersection) {
-        Vector lightDirection = intersection.l.scale(-1);
-        Ray shadowRay = new Ray(intersection.point, lightDirection, intersection.normal);
-
+    private Double3 transparency(Intersection intersection, LightSource light) {
+        Vector pointToLight = light.getL(intersection.point).scale(-1);
+        Ray shadowRay = new Ray(intersection.point, pointToLight, intersection.normal);
         var intersections = scene.geometries.calculateIntersections(shadowRay);
-        if (intersections == null) return Double3.ONE;
-
         Double3 ktr = Double3.ONE;
-        double lightDistance = intersection.light.getDistance(intersection.point);
-        for (Intersection shadowIntersection : intersections) {
-            double distanceToObstacle = shadowIntersection.point.distance(intersection.point);
-            if (alignZero(distanceToObstacle - lightDistance) <= 0) {
-                Double3 kT = shadowIntersection.geometry.getMaterial().kT;
-                ktr = ktr.product(kT);
-                if (ktr.lowerThan(MIN_CALC_COLOR_K)) return Double3.ZERO;
+        if (intersections == null) return ktr; // No intersections found, the point is unshaded
+        for (var i : intersections)
+            if (alignZero(i.point.distance(intersection.point) - light.getDistance(intersection.point)) <= 0) {
+                ktr = ktr.product(i.material.kT);
+                if (ktr.lowerThan(MIN_CALC_COLOR_K)) return Double3.ZERO; // If the transparency is too low, return zero
             }
-        }
-        return ktr;
+        return ktr; // Return the accumulated transparency coefficient
+
     }
 }

@@ -51,7 +51,7 @@ public class DiffusiveAndGlossyTests {
                         new Point(-200, 0, 100)
                 ).setEmission(new Color(10, 20, 40)) // Very dark blue surface
                         .setMaterial(new Material().setKd(0.1).setKs(0.3).setShininess(100)
-                                .setkR(0.8).setNumOfRays(300).setBeamRadius(0.15))
+                                .setkR(0.8).setNumOfRays(100).setBeamRadius(0.15))
         );
 
         // Main reflective sphere
@@ -59,8 +59,7 @@ public class DiffusiveAndGlossyTests {
                 new Sphere(new Point(0, 40, -50), 30)
                         .setEmission(new Color(200, 100, 100)) // Reddish-brown tint
                         .setMaterial(new Material().setKd(0.2).setKs(0.4).setShininess(150)
-                                //       .setKR(0.6)
-                                //.setNumOfRays(10).setBeamRadius(0.03)
+
                         ));
 
         cameraBuilder
@@ -103,21 +102,21 @@ public class DiffusiveAndGlossyTests {
 
        // Cylinder behind panel 1 (left) - brighter colors
         scene.geometries.add(
-                new Sphere(new Point(-40, -60, -50), 60)
+                new Sphere(new Point(-45, 0, -50), 8)
                        .setEmission(new Color(220, 80, 60)) // Brighter warm red-orange
                         .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
         );
 
 //         Cylinder behind panel 2 (center) - brighter colors
        scene.geometries.add(
-                new Sphere(new Point(0, -60, -50),  50)
+                new Sphere(new Point(0, 0, -50),  8)
                        .setEmission(new Color(80, 150, 220)) // Brighter cool blue
                         .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
         );
 
         // Cylinder behind panel 3 (right) - brighter colors
         scene.geometries.add(
-                new Sphere(new Point(40, -60, -50), 40)
+                new Sphere(new Point(45, 0, -50), 8)
                         .setEmission(new Color(150, 220, 80)) // Brighter fresh green
                         .setMaterial(new Material().setKd(0.7).setKs(0.4).setShininess(20))
         );
@@ -134,7 +133,7 @@ public class DiffusiveAndGlossyTests {
                                 .setKd(0.02).setKs(0.05)
                                 .setkT(0.7) // Higher transparency
                                 .setShininess(30)
-                                .setNumOfRays(20).setBeamRadius(1))
+                                .setNumOfRays(100).setBeamRadius(0.5))
         );
 
         // Glass Panel 2 - medium diffusion
@@ -149,7 +148,7 @@ public class DiffusiveAndGlossyTests {
                                 .setKd(0.02).setKs(0.05)
                                 .setkT(0.7) // High transparency with slight reduction
                                 .setShininess(30)
-                                .setNumOfRays(20).setBeamRadius(0.1)) // Medium diffusion
+                                .setNumOfRays(100).setBeamRadius(0.1)) // Medium diffusion
         );
 
         // Glass Panel 3 - most diffusive (frosted glass effect)
@@ -164,7 +163,7 @@ public class DiffusiveAndGlossyTests {
                                 .setKd(0.02).setKs(0.05)
                                 .setkT(0.7) // Still very transparent but more diffusive
                                 .setShininess(30)
-                                .setNumOfRays(20).setBeamRadius(0.01)) // Maximum diffusion
+                                .setNumOfRays(100).setBeamRadius(0.01)) // Maximum diffusion
         );
 
         cameraBuilder

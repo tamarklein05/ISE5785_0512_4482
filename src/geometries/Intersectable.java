@@ -96,7 +96,6 @@ public abstract class Intersectable {
             this.geometry = geometry;
             this.point = point;
             this.material = geometry != null ? geometry.getMaterial() : null;
-
         }
 
         @Override

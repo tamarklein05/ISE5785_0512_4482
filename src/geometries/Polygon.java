@@ -96,62 +96,89 @@ public class Polygon extends Geometry {
         return plane.getNormal(point);
     }
 
+//    @Override
+//    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+//
+//        // Initialize a list to hold the normals (perpendicular vectors) of the polygon's edges
+//        List<Vector> edgeNormals = new LinkedList<>();
+//
+//        // Get the starting point and direction of the ray
+//        final Point rayOrigin = ray.getPoint(0);
+//        final Vector rayDirection = ray.getDirection();
+//
+//        // Calculate the normal vector for each edge of the polygonal base:
+//
+//        // Start with the first vector from the ray origin to the first vertex
+//        Vector vectorToPreviousVertex = vertices.getFirst().subtract(rayOrigin);
+//
+//        // Iterate over each vertex (starting from the second one)
+//        for (Point vertex : vertices.subList(1, size)) {
+//            // Create the vector from the ray origin to the current vertex
+//            Vector vectorToCurrentVertex = vertex.subtract(rayOrigin);
+//
+//            // Calculate the normal of the triangle formed by rayOrigin, previous vertex, and current vertex
+//            edgeNormals.add(vectorToPreviousVertex.crossProduct(vectorToCurrentVertex).normalize());
+//
+//            // Update for the next iteration
+//            vectorToPreviousVertex = vectorToCurrentVertex;
+//        }
+//
+//        // Add the normal for the edge connecting the last vertex back to the first vertex
+//        edgeNormals.add(
+//                vertices.getLast().subtract(rayOrigin)
+//                        .crossProduct(vertices.getFirst().subtract(rayOrigin))
+//                        .normalize()
+//        );
+//
+//        // Determine if the ray direction is consistently on one side of all the polygon's edges:
+//
+//        // Check the initial side (positive or negative) based on the first edge normal
+//        boolean allDotProductsPositive = rayDirection.dotProduct(edgeNormals.getFirst()) > 0;
+//
+//        // Verify that all dot products have the same sign
+//        for (Vector edgeNormal : edgeNormals) {
+//            double dotProduct = rayDirection.dotProduct(edgeNormal);
+//
+//            // If the dot product is zero (ray is parallel to edge) or changes sign, no intersection occurs
+//            if (Util.isZero(dotProduct) || (dotProduct > 0 != allDotProductsPositive)) {
+//                return null;
+//            }
+//        }
+//
+//        // If the ray passes the side test for all edges, check the intersection with the base plane:
+//
+//        // Create the base plane defined by the first three vertices
+//        Plane basePlane = new Plane(vertices.getFirst(), vertices.get(1), vertices.get(2));
+//
+//        // Find and return the intersection points of the ray with the base plane
+//        return basePlane.calculateIntersectionsHelper(ray)
+
+//    }
+
     @Override
     public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+        // Check if the ray intersects the plane
+        var intersections = plane.calculateIntersectionsHelper(ray);
+        if (intersections == null) return null; // no intersection with the plane
 
-        // Initialize a list to hold the normals (perpendicular vectors) of the polygon's edges
-        List<Vector> edgeNormals = new LinkedList<>();
-
-        // Get the starting point and direction of the ray
-        final Point rayOrigin = ray.getPoint(0);
-        final Vector rayDirection = ray.getDirection();
-
-        // Calculate the normal vector for each edge of the polygonal base:
-
-        // Start with the first vector from the ray origin to the first vertex
-        Vector vectorToPreviousVertex = vertices.getFirst().subtract(rayOrigin);
-
-        // Iterate over each vertex (starting from the second one)
-        for (Point vertex : vertices.subList(1, size)) {
-            // Create the vector from the ray origin to the current vertex
-            Vector vectorToCurrentVertex = vertex.subtract(rayOrigin);
-
-            // Calculate the normal of the triangle formed by rayOrigin, previous vertex, and current vertex
-            edgeNormals.add(vectorToPreviousVertex.crossProduct(vectorToCurrentVertex).normalize());
-
-            // Update for the next iteration
-            vectorToPreviousVertex = vectorToCurrentVertex;
+        // Check if the intersection point is inside the polygon
+        Point p0 = ray.getHead();
+        Vector v = ray.getDirection();
+        double product;
+        double sign = 0;
+        Vector edge1, edge2;
+        for (int i = 0; i < size; ++i) {
+            edge1 = vertices.get(i).subtract(p0);
+            edge2 = vertices.get((i + 1) % size).subtract(p0);
+            Vector n = edge1.crossProduct(edge2);
+            product = v.dotProduct(n);
+            if (isZero(product)) return null; // intersection point is on the edge
+            if (isZero(sign))
+                sign = product > 0 ? 1 : -1;
+            if (sign == -1 && product > 0 || sign == 1 && product < 0) return null;
         }
-
-        // Add the normal for the edge connecting the last vertex back to the first vertex
-        edgeNormals.add(
-                vertices.getLast().subtract(rayOrigin)
-                        .crossProduct(vertices.getFirst().subtract(rayOrigin))
-                        .normalize()
-        );
-
-        // Determine if the ray direction is consistently on one side of all the polygon's edges:
-
-        // Check the initial side (positive or negative) based on the first edge normal
-        boolean allDotProductsPositive = rayDirection.dotProduct(edgeNormals.getFirst()) > 0;
-
-        // Verify that all dot products have the same sign
-        for (Vector edgeNormal : edgeNormals) {
-            double dotProduct = rayDirection.dotProduct(edgeNormal);
-
-            // If the dot product is zero (ray is parallel to edge) or changes sign, no intersection occurs
-            if (Util.isZero(dotProduct) || (dotProduct > 0 != allDotProductsPositive)) {
-                return null;
-            }
-        }
-
-        // If the ray passes the side test for all edges, check the intersection with the base plane:
-
-        // Create the base plane defined by the first three vertices
-        Plane basePlane = new Plane(vertices.getFirst(), vertices.get(1), vertices.get(2));
-
-        // Find and return the intersection points of the ray with the base plane
-        return basePlane.calculateIntersectionsHelper(ray);
-
+        return List.of(new Intersection(this, intersections.getFirst().point)); // intersection point is inside the polygon
     }
+
+
 }

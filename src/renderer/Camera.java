@@ -80,6 +80,7 @@ public class Camera implements Cloneable {
     public Ray constructRay(int nX, int nY, int j, int i) {
         Point pIJ = p0;
 
+
         // Compute pixel offset in view plane from center to target pixel
         double yI = -(i - (nY - 1) / 2d) * height / nY;
         double xJ = (j - (nX - 1) / 2d) * width / nX;
