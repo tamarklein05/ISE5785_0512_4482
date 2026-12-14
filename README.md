@@ -9,7 +9,6 @@ The repository contains the implementation of the rendering engine together with
 - [Overview](#overview)
 - [Features](#features)
 - [Architecture](#architecture)
-- [Project Structure](#project-structure)
 - [Technologies](#technologies)
 - [Getting Started](#getting-started)
 - [Running the Project](#running-the-project)
@@ -112,56 +111,6 @@ The rendering pipeline follows these steps:
 
 The main classes are designed to work together while keeping mathematical operations, scene modeling, lighting, and rendering responsibilities separated.
 
-## Project Structure
-
-```text
-ISE5785_0512_4482/
-├── src/
-│   ├── geometries/
-│   │   ├── Cylinder.java
-│   │   ├── Geometries.java
-│   │   ├── Geometry.java
-│   │   ├── Intersectable.java
-│   │   ├── Plane.java
-│   │   ├── Polygon.java
-│   │   ├── RadialGeometry.java
-│   │   ├── Sphere.java
-│   │   ├── Triangle.java
-│   │   └── Tube.java
-│   ├── lighting/
-│   │   ├── AmbientLight.java
-│   │   ├── DirectionalLight.java
-│   │   ├── Light.java
-│   │   ├── LightSource.java
-│   │   ├── PointLight.java
-│   │   └── SpotLight.java
-│   ├── primitives/
-│   │   ├── Color.java
-│   │   ├── Double3.java
-│   │   ├── Material.java
-│   │   ├── Point.java
-│   │   ├── Ray.java
-│   │   ├── Util.java
-│   │   └── Vector.java
-│   ├── renderer/
-│   │   ├── Camera.java
-│   │   ├── ImageWriter.java
-│   │   ├── PixelManager.java
-│   │   ├── RayTracerBase.java
-│   │   ├── RayTracerType.java
-│   │   └── SimpleRayTracer.java
-│   ├── scene/
-│   │   └── Scene.java
-│   └── test/
-│       └── Main.java
-├── unittests/
-│   ├── geometries/
-│   ├── primitives/
-│   └── renderer/
-├── .idea/
-└── ISE5785_0512_4482.iml
-```
-
 ### Test organization
 
 The `unittests` directory is organized by the package being tested:
@@ -177,8 +126,6 @@ The separate `src/test/Main.java` class is a small standalone test program for t
 - **Java** – implementation language.
 - **JUnit Jupiter 5.9.2** – unit-testing framework referenced by the IntelliJ project configuration.
 - **IntelliJ IDEA project configuration** – the repository includes an `.iml` module file and `.idea` project settings.
-
-> This repository currently does not include a Maven `pom.xml` or Gradle build file. Dependency and test-runner configuration may therefore need to be set up in the IDE.
 
 ## Getting Started
 
@@ -306,12 +253,3 @@ The test sources use JUnit 5 annotations and assertions. Because the repository 
 - **Progress reporting:** the camera builder exposes a debug-print interval for rendering progress.
 
 ---
-
-## Authors
-
-- Tamar Klein
-- Chaya Azmon
-
----
-
-This project was developed as part of the **ISE5785** coursework.
